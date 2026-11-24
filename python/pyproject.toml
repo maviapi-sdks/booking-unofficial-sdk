@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "booking-unofficial-sdk"
+version = "0.1.0"
+description = "Unofficial Booking.com API client"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["booking", "booking-api", "unofficial", "sdk", "maviapi"]
+
+[project.urls]
+Homepage = "https://maviapi.com/apis/booking"
+Repository = "https://github.com/maviapi-sdks/booking-unofficial-sdk"
+
+[tool.setuptools]
+packages = ["booking_sdk"]

@@ -1,0 +1,24 @@
+{
+  "name": "maviapi-sdks/booking-unofficial-sdk",
+  "description": "Unofficial Booking.com API client",
+  "type": "library",
+  "license": "MIT",
+  "keywords": [
+    "booking",
+    "booking-api",
+    "unofficial",
+    "sdk",
+    "maviapi"
+  ],
+  "homepage": "https://maviapi.com/apis/booking",
+  "require": {
+    "php": ">=8.1",
+    "ext-curl": "*",
+    "ext-json": "*"
+  },
+  "autoload": {
+    "classmap": [
+      "php/"
+    ]
+  }
+}
