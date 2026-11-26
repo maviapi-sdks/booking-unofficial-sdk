@@ -49,7 +49,7 @@ class BookingClient:
         self.base_url = root.rstrip("/") + "/v1/sites/booking"
         self.timeout = timeout
 
-    def explore(self, *, q: str, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, children: Optional[int] = None, rooms: Optional[int] = None, page: Optional[int] = None, details: Optional[bool] = None, detail_count: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, refresh: Optional[bool] = None) -> Dict[str, Any]:
+    def explore(self, *, q: str, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, children: Optional[int] = None, rooms: Optional[int] = None, page: Optional[int] = None, details: Optional[bool] = None, detail_count: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, refresh: Optional[bool] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
         Trip-planner combo: search a destination and enrich the top results with full
         property details in one call.
@@ -70,10 +70,13 @@ class BookingClient:
           limit (integer)
           offset (integer)
           refresh (boolean)
+          undefined (string)
+          undefined (string)
+          undefined (string)
         """
-        return self._get("/explore", {"q": q, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "rooms": rooms, "page": page, "details": details, "detail_count": detail_count, "limit": limit, "offset": offset, "refresh": refresh})
+        return self._get("/explore", {"q": q, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "rooms": rooms, "page": page, "details": details, "detail_count": detail_count, "limit": limit, "offset": offset, "refresh": refresh, undefined: undefined, undefined: undefined, undefined: undefined})
 
-    def hotel(self, *, country: str, slug: str, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, rooms: Optional[int] = None, refresh: Optional[bool] = None) -> Dict[str, Any]:
+    def hotel_by_country_and_slug(self, *, country: str, slug: str, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, rooms: Optional[int] = None, refresh: Optional[bool] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
         Fetch a single property's details: name, description, address, review score and stay
         price.
@@ -90,10 +93,11 @@ class BookingClient:
           adults (integer)
           rooms (integer)
           refresh (boolean)
+          undefined (string)
         """
-        return self._get("/hotel/{country}/{slug}", {"country": country, "slug": slug, "checkin": checkin, "checkout": checkout, "adults": adults, "rooms": rooms, "refresh": refresh})
+        return self._get("/hotel/{country}/{slug}", {"country": country, "slug": slug, "checkin": checkin, "checkout": checkout, "adults": adults, "rooms": rooms, "refresh": refresh, undefined: undefined})
 
-    def search(self, *, location: str, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, children: Optional[int] = None, rooms: Optional[int] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, refresh: Optional[bool] = None) -> Dict[str, Any]:
+    def search(self, *, location: str, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, children: Optional[int] = None, rooms: Optional[int] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, refresh: Optional[bool] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
         """
         Search accommodations by location and optional stay dates; returns properties with
         price, star class, review score and distance.
@@ -114,8 +118,11 @@ class BookingClient:
           limit (integer): Max items to return from the page
           offset (integer): Offset within the returned page
           refresh (boolean): Bypass and repopulate the cache
+          undefined (string)
+          undefined (string)
+          undefined (string)
         """
-        return self._get("/search", {"location": location, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "rooms": rooms, "page": page, "limit": limit, "offset": offset, "refresh": refresh})
+        return self._get("/search", {"location": location, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "rooms": rooms, "page": page, "limit": limit, "offset": offset, "refresh": refresh, undefined: undefined, undefined: undefined, undefined: undefined})
 
     def _get(self, path: str, params: Dict[str, Any]) -> Dict[str, Any]:
         query = {}

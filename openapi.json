@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Booking.com API",
-    "version": "2026-11-15",
+    "version": "2026-11-26",
     "description": "Search Booking.com accommodations by location and stay dates, view property details, pricing and review scores.\n\nEvery request needs an API key in the `Authorization: Bearer <key>` header. Create one at https://maviapi.com/dashboard/keys. A successful request uses one credit, unless its operation says more (`x-credits`). That price covers 200 rows (or the operation's `x-credits-rows`); a request that returns more pays it again for each further page of that many rows. The `x-maviapi-credits` response header says what a request cost.\n\nEndpoint reference with live examples: https://maviapi.com/apis/booking",
     "termsOfService": "https://maviapi.com/terms"
   },
@@ -155,11 +155,53 @@
               "default": false
             },
             "example": false
+          },
+          {
+            "$ref": "#/components/parameters/Fields"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/MaxAge"
           }
         ],
         "responses": {
           "200": {
             "description": "The data, as JSON.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Requests the key may make in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the window starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Age": {
+                "description": "Seconds since the data was read from the site, as the body's `age`.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-fetched-at": {
+                "description": "When the data was read from the site (ISO 8601, UTC), as the body's `fetched_at`.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -552,8 +594,17 @@
                             "null"
                           ],
                           "example": true
+                        },
+                        "next_cursor": {
+                          "$ref": "#/components/schemas/NextCursor"
                         }
                       }
+                    },
+                    "fetched_at": {
+                      "$ref": "#/components/schemas/FetchedAt"
+                    },
+                    "age": {
+                      "$ref": "#/components/schemas/Age"
                     }
                   }
                 }
@@ -572,6 +623,9 @@
           "403": {
             "$ref": "#/components/responses/AccountSuspended"
           },
+          "410": {
+            "$ref": "#/components/responses/CursorExpired"
+          },
           "429": {
             "$ref": "#/components/responses/RateLimited"
           },
@@ -583,7 +637,7 @@
     },
     "/hotel/{country}/{slug}": {
       "get": {
-        "operationId": "hotel",
+        "operationId": "hotelByCountryAndSlug",
         "summary": "Property details",
         "description": "Fetch a single property's details: name, description, address, review score and stay price.\n\nEach successful request uses 10 credits.",
         "x-credits": 10,
@@ -659,11 +713,47 @@
               "default": false
             },
             "example": false
+          },
+          {
+            "$ref": "#/components/parameters/MaxAge"
           }
         ],
         "responses": {
           "200": {
             "description": "The data, as JSON.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Requests the key may make in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the window starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Age": {
+                "description": "Seconds since the data was read from the site, as the body's `age`.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-fetched-at": {
+                "description": "When the data was read from the site (ISO 8601, UTC), as the body's `fetched_at`.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -821,6 +911,12 @@
                       ],
                       "format": "uri",
                       "example": "https://www.booking.com/hotel/nl/hotelmaxadam.html"
+                    },
+                    "fetched_at": {
+                      "$ref": "#/components/schemas/FetchedAt"
+                    },
+                    "age": {
+                      "$ref": "#/components/schemas/Age"
                     }
                   }
                 }
@@ -963,11 +1059,53 @@
               "default": false
             },
             "example": false
+          },
+          {
+            "$ref": "#/components/parameters/Fields"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/MaxAge"
           }
         ],
         "responses": {
           "200": {
             "description": "The data, as JSON.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Requests the key may make in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the window starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "Age": {
+                "description": "Seconds since the data was read from the site, as the body's `age`.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-fetched-at": {
+                "description": "When the data was read from the site (ISO 8601, UTC), as the body's `fetched_at`.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1216,8 +1354,17 @@
                             "null"
                           ],
                           "example": true
+                        },
+                        "next_cursor": {
+                          "$ref": "#/components/schemas/NextCursor"
                         }
                       }
+                    },
+                    "fetched_at": {
+                      "$ref": "#/components/schemas/FetchedAt"
+                    },
+                    "age": {
+                      "$ref": "#/components/schemas/Age"
                     }
                   }
                 }
@@ -1235,6 +1382,9 @@
           },
           "403": {
             "$ref": "#/components/responses/AccountSuspended"
+          },
+          "410": {
+            "$ref": "#/components/responses/CursorExpired"
           },
           "429": {
             "$ref": "#/components/responses/RateLimited"
@@ -1254,12 +1404,44 @@
         "description": "Your maviapi API key, sent as `Authorization: Bearer <key>`. Create one at https://maviapi.com/dashboard/keys."
       }
     },
+    "parameters": {
+      "Fields": {
+        "name": "fields",
+        "in": "query",
+        "required": false,
+        "description": "Row fields to keep in a list answer, comma separated (at most 50). A dot reaches into an object, or into each object of an array (venue.city). A name no row has is a 400 that lists the fields a row has.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "Cursor": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "description": "pagination.next_cursor of the previous page, sent with the same other params: the next page of the same stored copy of the list, so a walk never skips or repeats a row when the cache refreshes or the site reorders. A cursor for other params is 400 invalid_cursor; a copy that is gone is 410 cursor_expired (start again without cursor).",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "MaxAge": {
+        "name": "max_age",
+        "in": "query",
+        "required": false,
+        "description": "Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.",
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        }
+      }
+    },
     "schemas": {
       "Error": {
         "type": "object",
         "required": [
           "error",
-          "message"
+          "message",
+          "retryable"
         ],
         "properties": {
           "error": {
@@ -1269,8 +1451,36 @@
           "message": {
             "type": "string",
             "description": "What went wrong, in a sentence."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "Whether the same request may succeed later without any change. When true, wait the seconds in `Retry-After` (if sent) first."
           }
         }
+      },
+      "FetchedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time",
+        "description": "When this data was read from the site (ISO 8601, UTC). Also in the x-maviapi-fetched-at header.",
+        "example": "2026-11-25T09:30:00.000Z"
+      },
+      "Age": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Seconds since fetched_at: 0 for a fresh read, more for a stored answer. Also in the Age header.",
+        "example": 0
+      },
+      "NextCursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Send as `cursor`, with the same other params, for the next page of the same copy of the list; null on the last page."
       }
     },
     "responses": {
@@ -1283,7 +1493,8 @@
             },
             "example": {
               "error": "bad_request",
-              "message": "Missing required query parameter: q"
+              "message": "Missing required query parameter: q",
+              "retryable": false
             }
           }
         }
@@ -1297,7 +1508,8 @@
             },
             "example": {
               "error": "missing_api_key",
-              "message": "Provide an API key via the Authorization: Bearer <key> header."
+              "message": "Provide an API key via the Authorization: Bearer <key> header.",
+              "retryable": false
             }
           }
         }
@@ -1311,7 +1523,8 @@
             },
             "example": {
               "error": "credit_limit_reached",
-              "message": "You've used all 1,000 credits in your Free plan for this period. Upgrade your plan for a higher allotment."
+              "message": "You've used all 1,000 credits in your Free plan for this period. Upgrade your plan for a higher allotment.",
+              "retryable": false
             }
           }
         }
@@ -1325,13 +1538,14 @@
             },
             "example": {
               "error": "account_banned",
-              "message": "Your account is suspended."
+              "message": "Your account is suspended.",
+              "retryable": false
             }
           }
         }
       },
       "RateLimited": {
-        "description": "Too many requests for this key. Wait the number of seconds in `Retry-After`.",
+        "description": "Too many requests for this key (`rate_limited`), or too many at once for its plan (`concurrency_limited`). Wait the number of seconds in `Retry-After`.",
         "headers": {
           "Retry-After": {
             "description": "Seconds to wait before retrying.",
@@ -1347,13 +1561,22 @@
             },
             "example": {
               "error": "rate_limited",
-              "message": "Rate limit exceeded for this API key."
+              "message": "Rate limit exceeded for this API key (600 requests a minute).",
+              "retryable": true
             }
           }
         }
       },
       "UpstreamFailed": {
         "description": "The source site could not be read this time. Retrying later usually works.",
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds to wait before retrying.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        },
         "content": {
           "application/json": {
             "schema": {
@@ -1361,7 +1584,23 @@
             },
             "example": {
               "error": "scrape_failed",
-              "message": "The upstream source could not be fetched"
+              "message": "The upstream source could not be fetched",
+              "retryable": true
+            }
+          }
+        }
+      },
+      "CursorExpired": {
+        "description": "The stored copy of the list this cursor walks is gone. Start the list again without cursor.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "cursor_expired",
+              "message": "The copy of the list this cursor walks is gone. Start the list again without cursor.",
+              "retryable": false
             }
           }
         }

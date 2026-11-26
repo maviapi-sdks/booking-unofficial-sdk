@@ -52,6 +52,9 @@ module BookingSdk
     #   limit (integer)
     #   offset (integer)
     #   refresh (boolean)
+    #   undefined (string)
+    #   undefined (string)
+    #   undefined (string)
     def explore(**params)
       get("/explore", params, %w[q])
     end
@@ -71,7 +74,8 @@ module BookingSdk
     #   adults (integer)
     #   rooms (integer)
     #   refresh (boolean)
-    def hotel(**params)
+    #   undefined (string)
+    def hotel_by_country_and_slug(**params)
       get("/hotel/{country}/{slug}", params, %w[country slug])
     end
 
@@ -94,6 +98,9 @@ module BookingSdk
     #   limit (integer): Max items to return from the page
     #   offset (integer): Offset within the returned page
     #   refresh (boolean): Bypass and repopulate the cache
+    #   undefined (string)
+    #   undefined (string)
+    #   undefined (string)
     def search(**params)
       get("/search", params, %w[location])
     end

@@ -57,12 +57,15 @@ class BookingClient
      *   $limit (integer)
      *   $offset (integer)
      *   $refresh (boolean)
+     *   $undefined (string)
+     *   $undefined (string)
+     *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function explore(string $q, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $rooms = null, ?int $page = null, ?bool $details = null, ?int $detail_count = null, ?int $limit = null, ?int $offset = null, ?bool $refresh = null): array
+    public function explore(string $q, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $rooms = null, ?int $page = null, ?bool $details = null, ?int $detail_count = null, ?int $limit = null, ?int $offset = null, ?bool $refresh = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
     {
-        return $this->get('/explore', ['q' => $q, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'rooms' => $rooms, 'page' => $page, 'details' => $details, 'detail_count' => $detail_count, 'limit' => $limit, 'offset' => $offset, 'refresh' => $refresh]);
+        return $this->get('/explore', ['q' => $q, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'rooms' => $rooms, 'page' => $page, 'details' => $details, 'detail_count' => $detail_count, 'limit' => $limit, 'offset' => $offset, 'refresh' => $refresh, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
     }
 
     /**
@@ -81,12 +84,13 @@ class BookingClient
      *   $adults (integer)
      *   $rooms (integer)
      *   $refresh (boolean)
+     *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function hotel(string $country, string $slug, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $rooms = null, ?bool $refresh = null): array
+    public function hotelByCountryAndSlug(string $country, string $slug, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $rooms = null, ?bool $refresh = null, ?string $undefined = null): array
     {
-        return $this->get('/hotel/{country}/{slug}', ['country' => $country, 'slug' => $slug, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'rooms' => $rooms, 'refresh' => $refresh]);
+        return $this->get('/hotel/{country}/{slug}', ['country' => $country, 'slug' => $slug, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'rooms' => $rooms, 'refresh' => $refresh, undefined => $undefined]);
     }
 
     /**
@@ -109,12 +113,15 @@ class BookingClient
      *   $limit (integer): Max items to return from the page
      *   $offset (integer): Offset within the returned page
      *   $refresh (boolean): Bypass and repopulate the cache
+     *   $undefined (string)
+     *   $undefined (string)
+     *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function search(string $location, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $rooms = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?bool $refresh = null): array
+    public function search(string $location, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $rooms = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?bool $refresh = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
     {
-        return $this->get('/search', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'rooms' => $rooms, 'page' => $page, 'limit' => $limit, 'offset' => $offset, 'refresh' => $refresh]);
+        return $this->get('/search', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'rooms' => $rooms, 'page' => $page, 'limit' => $limit, 'offset' => $offset, 'refresh' => $refresh, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
     }
 
     /**

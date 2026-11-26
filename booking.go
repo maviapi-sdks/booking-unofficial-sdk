@@ -84,11 +84,14 @@ func New(apiKey string) *Client {
 //   - limit (integer)
 //   - offset (integer)
 //   - refresh (boolean)
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) Explore(ctx context.Context, params Params) (json.RawMessage, error) {
 	return c.get(ctx, "/explore", params, "q")
 }
 
-// Hotel: Fetch a single property's details: name, description, address, review score and stay
+// HotelByCountryAndSlug: Fetch a single property's details: name, description, address, review score and stay
 // price.
 //
 // Each successful request uses 10 credits.
@@ -104,7 +107,8 @@ func (c *Client) Explore(ctx context.Context, params Params) (json.RawMessage, e
 //   - adults (integer)
 //   - rooms (integer)
 //   - refresh (boolean)
-func (c *Client) Hotel(ctx context.Context, params Params) (json.RawMessage, error) {
+//   - undefined (string)
+func (c *Client) HotelByCountryAndSlug(ctx context.Context, params Params) (json.RawMessage, error) {
 	return c.get(ctx, "/hotel/{country}/{slug}", params, "country", "slug")
 }
 
@@ -128,6 +132,9 @@ func (c *Client) Hotel(ctx context.Context, params Params) (json.RawMessage, err
 //   - limit (integer): Max items to return from the page
 //   - offset (integer): Offset within the returned page
 //   - refresh (boolean): Bypass and repopulate the cache
+//   - undefined (string)
+//   - undefined (string)
+//   - undefined (string)
 func (c *Client) Search(ctx context.Context, params Params) (json.RawMessage, error) {
 	return c.get(ctx, "/search", params, "location")
 }

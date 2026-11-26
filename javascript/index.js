@@ -44,7 +44,7 @@ export class BookingClient {
    *
    * Each successful request uses 10 credits.
    */
-  hotel(params) {
+  hotelByCountryAndSlug(params) {
     return this.request("/hotel/{country}/{slug}", params, ["country", "slug"]);
   }
 

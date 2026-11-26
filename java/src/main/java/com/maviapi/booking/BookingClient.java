@@ -80,6 +80,9 @@ public class BookingClient {
      *   limit (integer)
      *   offset (integer)
      *   refresh (boolean)
+     *   undefined (string)
+     *   undefined (string)
+     *   undefined (string)
      */
     public String explore(Map<String, Object> params) {
         return get("/explore", params, "q");
@@ -101,8 +104,9 @@ public class BookingClient {
      *   adults (integer)
      *   rooms (integer)
      *   refresh (boolean)
+     *   undefined (string)
      */
-    public String hotel(Map<String, Object> params) {
+    public String hotelByCountryAndSlug(Map<String, Object> params) {
         return get("/hotel/{country}/{slug}", params, "country", "slug");
     }
 
@@ -126,6 +130,9 @@ public class BookingClient {
      *   limit (integer): Max items to return from the page
      *   offset (integer): Offset within the returned page
      *   refresh (boolean): Bypass and repopulate the cache
+     *   undefined (string)
+     *   undefined (string)
+     *   undefined (string)
      */
     public String search(Map<String, Object> params) {
         return get("/search", params, "location");

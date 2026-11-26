@@ -59,6 +59,9 @@ public class BookingClient
     //   limit (integer)
     //   offset (integer)
     //   refresh (boolean)
+    //   undefined (string)
+    //   undefined (string)
+    //   undefined (string)
     public Task<JsonElement> ExploreAsync(IDictionary<string, object?> parameters, CancellationToken cancellationToken = default) =>
         GetAsync("/explore", parameters, cancellationToken, "q");
 
@@ -77,7 +80,8 @@ public class BookingClient
     //   adults (integer)
     //   rooms (integer)
     //   refresh (boolean)
-    public Task<JsonElement> HotelAsync(IDictionary<string, object?> parameters, CancellationToken cancellationToken = default) =>
+    //   undefined (string)
+    public Task<JsonElement> HotelByCountryAndSlugAsync(IDictionary<string, object?> parameters, CancellationToken cancellationToken = default) =>
         GetAsync("/hotel/{country}/{slug}", parameters, cancellationToken, "country", "slug");
 
     // Search accommodations by location and optional stay dates; returns properties with
@@ -99,6 +103,9 @@ public class BookingClient
     //   limit (integer): Max items to return from the page
     //   offset (integer): Offset within the returned page
     //   refresh (boolean): Bypass and repopulate the cache
+    //   undefined (string)
+    //   undefined (string)
+    //   undefined (string)
     public Task<JsonElement> SearchAsync(IDictionary<string, object?> parameters, CancellationToken cancellationToken = default) =>
         GetAsync("/search", parameters, cancellationToken, "location");
 

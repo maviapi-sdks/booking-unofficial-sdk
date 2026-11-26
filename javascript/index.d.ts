@@ -38,9 +38,12 @@ export interface ExploreParams {
   "limit"?: number;
   "offset"?: number;
   "refresh"?: boolean;
+  undefined?: string;
+  undefined?: string;
+  undefined?: string;
 }
 
-export interface HotelParams {
+export interface HotelByCountryAndSlugParams {
   /**
    * Booking country code from a search result's hotel_id (path param)
    */
@@ -60,6 +63,7 @@ export interface HotelParams {
   "adults"?: number;
   "rooms"?: number;
   "refresh"?: boolean;
+  undefined?: string;
 }
 
 export interface SearchParams {
@@ -104,6 +108,9 @@ export interface SearchParams {
    * Bypass and repopulate the cache
    */
   "refresh"?: boolean;
+  undefined?: string;
+  undefined?: string;
+  undefined?: string;
 }
 
 export declare class BookingClient {
@@ -129,6 +136,9 @@ export declare class BookingClient {
    *   limit (integer)
    *   offset (integer)
    *   refresh (boolean)
+   *   undefined (string)
+   *   undefined (string)
+   *   undefined (string)
    */
   explore(params: ExploreParams): Promise<Record<string, any>>;
   /**
@@ -147,8 +157,9 @@ export declare class BookingClient {
    *   adults (integer)
    *   rooms (integer)
    *   refresh (boolean)
+   *   undefined (string)
    */
-  hotel(params: HotelParams): Promise<Record<string, any>>;
+  hotelByCountryAndSlug(params: HotelByCountryAndSlugParams): Promise<Record<string, any>>;
   /**
    * Search accommodations by location and optional stay dates; returns properties with
    * price, star class, review score and distance.
@@ -169,6 +180,9 @@ export declare class BookingClient {
    *   limit (integer): Max items to return from the page
    *   offset (integer): Offset within the returned page
    *   refresh (boolean): Bypass and repopulate the cache
+   *   undefined (string)
+   *   undefined (string)
+   *   undefined (string)
    */
   search(params: SearchParams): Promise<Record<string, any>>;
 }
