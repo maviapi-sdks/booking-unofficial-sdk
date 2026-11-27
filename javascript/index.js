@@ -29,33 +29,39 @@ export class BookingClient {
   }
 
   /**
-   * Trip-planner combo: search a destination and enrich the top results with full
-   * property details in one call.
+   * Search a destination (same results as /search, 25 per page in Booking's popularity
+   * order) and attach full property details (description, address, rating scale, large
+   * photo, stay price) as `detail` to the top results. `detail` is null for a result
+   * whose details could not be fetched and absent beyond the first detail_count results
+   * or when details=false.
    *
-   * Each successful request uses 10 credits.
+   * Each successful request uses 25 credits.
    */
-  explore(params) {
-    return this.request("/explore", params, ["q"]);
+  explore(params = {}) {
+    return this.request("/explore", params, []);
   }
 
   /**
-   * Fetch a single property's details: name, description, address, review score and stay
-   * price.
+   * One Booking.com property: name, description, postal address, guest review score and
+   * count, main photo and, when stay dates are given, the lowest total price shown for
+   * the stay (null without dates or when nothing is available).
    *
-   * Each successful request uses 10 credits.
+   * Each successful request uses 25 credits.
    */
   hotelByCountryAndSlug(params) {
     return this.request("/hotel/{country}/{slug}", params, ["country", "slug"]);
   }
 
   /**
-   * Search accommodations by location and optional stay dates; returns properties with
-   * price, star class, review score and distance.
+   * Properties Booking.com lists for a destination, in Booking's own popularity order,
+   * 25 per page, with star class, guest review score, distance from the centre and, when
+   * stay dates are given, the total stay price. `total` is how many properties Booking
+   * holds for the search.
    *
-   * Each successful request uses 10 credits.
+   * Each successful request uses 25 credits.
    */
-  search(params) {
-    return this.request("/search", params, ["location"]);
+  search(params = {}) {
+    return this.request("/search", params, []);
   }
 
   /** GET one endpoint path. Parameters named in the path go there, the rest in the query. */

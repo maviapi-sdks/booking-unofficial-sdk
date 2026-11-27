@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Booking.com API",
-    "version": "2026-11-26",
-    "description": "Search Booking.com accommodations by location and stay dates, view property details, pricing and review scores.\n\nEvery request needs an API key in the `Authorization: Bearer <key>` header. Create one at https://maviapi.com/dashboard/keys. A successful request uses one credit, unless its operation says more (`x-credits`). That price covers 200 rows (or the operation's `x-credits-rows`); a request that returns more pays it again for each further page of that many rows. The `x-maviapi-credits` response header says what a request cost.\n\nEndpoint reference with live examples: https://maviapi.com/apis/booking",
+    "version": "2026-11-27",
+    "description": "Search Booking.com accommodations by location and stay dates, view property details, pricing and review scores.\n\nEvery request needs an API key in the `Authorization: Bearer <key>` header. Create one at https://maviapi.com/dashboard/keys. A successful request uses one credit, unless its operation says more (`x-credits`). That price covers 200 rows (or the operation's `x-credits-rows`); a request that returns more pays it again for each further page of that many rows. The `x-maviapi-credits` response header says what a request cost. A query param an operation does not take is ignored and named in the `x-maviapi-unknown-params` response header; send the `x-maviapi-strict: 1` request header to have such a request refused with a free `400 unknown_param` instead.\n\nEndpoint reference with live examples: https://maviapi.com/apis/booking",
     "termsOfService": "https://maviapi.com/terms"
   },
   "externalDocs": {
@@ -24,17 +24,18 @@
     "/explore": {
       "get": {
         "operationId": "explore",
-        "summary": "Explore (search + details)",
-        "description": "Trip-planner combo: search a destination and enrich the top results with full property details in one call.\n\nEach successful request uses 10 credits.",
-        "x-credits": 10,
+        "summary": "Explore",
+        "description": "Search a destination (same results as /search, 25 per page in Booking's popularity order) and attach full property details (description, address, rating scale, large photo, stay price) as `detail` to the top results. `detail` is null for a result whose details could not be fetched and absent beyond the first detail_count results or when details=false.\n\nEach successful request uses 25 credits.",
+        "x-credits": 25,
         "parameters": [
           {
             "name": "q",
             "in": "query",
-            "required": true,
-            "description": "Destination free-text (alias location/ss)",
+            "required": false,
+            "description": "destination free text (city, region, landmark), e.g. \"Rome\"",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "default": "Rome"
             },
             "example": "Rome"
           },
@@ -42,26 +43,39 @@
             "name": "checkin",
             "in": "query",
             "required": false,
+            "description": "check-in date YYYY-MM-DD (pair with checkout; prices appear only with dates)",
             "schema": {
-              "type": "string",
-              "format": "date"
-            },
-            "example": "2027-01-14"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
           },
           {
             "name": "checkout",
             "in": "query",
             "required": false,
+            "description": "check-out date YYYY-MM-DD",
             "schema": {
-              "type": "string",
-              "format": "date"
-            },
-            "example": "2027-01-16"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
           },
           {
             "name": "adults",
             "in": "query",
             "required": false,
+            "description": "number of adults",
             "schema": {
               "type": "integer",
               "default": 2
@@ -72,6 +86,7 @@
             "name": "children",
             "in": "query",
             "required": false,
+            "description": "number of children (each taken as 10 years old)",
             "schema": {
               "type": "integer",
               "default": 0
@@ -82,6 +97,7 @@
             "name": "rooms",
             "in": "query",
             "required": false,
+            "description": "number of rooms",
             "schema": {
               "type": "integer",
               "default": 1
@@ -92,6 +108,7 @@
             "name": "page",
             "in": "query",
             "required": false,
+            "description": "result page, 1-based; page n holds results (n-1)*25+1 .. n*25",
             "schema": {
               "type": "integer",
               "default": 1
@@ -102,14 +119,10 @@
             "name": "details",
             "in": "query",
             "required": false,
-            "description": "Enrich the top results with full property details",
+            "description": "true to enrich the top results with full property details",
             "schema": {
               "type": "boolean",
-              "default": true,
-              "enum": [
-                true,
-                false
-              ]
+              "default": true
             },
             "example": true
           },
@@ -117,12 +130,10 @@
             "name": "detail_count",
             "in": "query",
             "required": false,
-            "description": "How many top results to enrich (1-5)",
+            "description": "how many top results to enrich, 1-5",
             "schema": {
               "type": "integer",
-              "default": 3,
-              "minimum": 1,
-              "maximum": 5
+              "default": 3
             },
             "example": 3
           },
@@ -130,31 +141,24 @@
             "name": "limit",
             "in": "query",
             "required": false,
+            "description": "Rows in one page, 1 to 200 (default 50).",
             "schema": {
               "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
               "default": 50
-            },
-            "example": 3
+            }
           },
           {
             "name": "offset",
             "in": "query",
             "required": false,
+            "description": "Rows to skip before the page starts (default 0).",
             "schema": {
               "type": "integer",
+              "minimum": 0,
               "default": 0
-            },
-            "example": 0
-          },
-          {
-            "name": "refresh",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "default": false
-            },
-            "example": false
+            }
           },
           {
             "$ref": "#/components/parameters/Fields"
@@ -188,6 +192,12 @@
                   "type": "integer"
                 }
               },
+              "x-maviapi-unknown-params": {
+                "description": "Query params this endpoint does not take, comma separated; they were ignored. Send `x-maviapi-strict: 1` to get a free `400 unknown_param` instead.",
+                "schema": {
+                  "type": "string"
+                }
+              },
               "Age": {
                 "description": "Seconds since the data was read from the site, as the body's `age`.",
                 "schema": {
@@ -208,10 +218,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "query": {
                           "type": [
@@ -221,18 +228,12 @@
                           "example": "Rome"
                         },
                         "checkin": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
-                          "example": "2026-09-10"
+                          "type": "null",
+                          "example": null
                         },
                         "checkout": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
-                          "example": "2026-09-12"
+                          "type": "null",
+                          "example": null
                         },
                         "adults": {
                           "type": [
@@ -274,14 +275,14 @@
                             "integer",
                             "null"
                           ],
-                          "example": 6487
+                          "example": 9734
                         },
                         "count": {
                           "type": [
                             "integer",
                             "null"
                           ],
-                          "example": 3
+                          "example": 25
                         },
                         "results": {
                           "type": [
@@ -296,140 +297,117 @@
                                   "string",
                                   "null"
                                 ],
-                                "example": "MAX Hotel Amsterdam"
+                                "example": "Florea Palace"
                               },
                               "hotel_id": {
                                 "type": [
                                   "string",
                                   "null"
                                 ],
-                                "description": "Booking country/slug id; feed to /hotel/{country}/{slug}",
-                                "example": "nl/hotelmaxadam"
+                                "example": "it/florea"
                               },
                               "country": {
                                 "type": [
                                   "string",
                                   "null"
                                 ],
-                                "example": "nl"
+                                "example": "it"
                               },
                               "hotel_slug": {
                                 "type": [
                                   "string",
                                   "null"
                                 ],
-                                "example": "hotelmaxadam"
+                                "example": "florea"
                               },
                               "url": {
                                 "type": [
                                   "string",
                                   "null"
                                 ],
-                                "format": "uri",
-                                "example": "https://www.booking.com/hotel/nl/hotelmaxadam.html"
+                                "example": "https://www.booking.com/hotel/it/florea.html"
                               },
                               "price": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
-                                "description": "Displayed stay price (only present when checkin/checkout given)",
-                                "example": "€ 219"
+                                "type": "null",
+                                "example": null
                               },
                               "price_amount": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
-                                "example": 219
+                                "type": "null",
+                                "example": null
                               },
                               "currency": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
-                                "example": "€"
+                                "type": "null",
+                                "example": null
                               },
                               "stars": {
-                                "type": [
-                                  "integer",
-                                  "null"
-                                ],
-                                "description": "Official star class (1-5), null for unrated properties",
-                                "example": 2
+                                "type": "null",
+                                "example": null
                               },
                               "review_score": {
                                 "type": [
                                   "number",
                                   "null"
                                 ],
-                                "description": "Guest review score out of 10",
-                                "example": 6.6
+                                "example": 8.8
                               },
                               "review_label": {
                                 "type": [
                                   "string",
                                   "null"
                                 ],
-                                "example": "Very Good"
+                                "example": "Excellent"
                               },
                               "review_count": {
                                 "type": [
                                   "integer",
                                   "null"
                                 ],
-                                "example": 1606
+                                "example": 1396
                               },
                               "distance": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
-                                "example": "1.8 km from downtown"
+                                "type": "null",
+                                "example": null
                               },
                               "image": {
                                 "type": [
                                   "string",
                                   "null"
                                 ],
-                                "format": "uri",
-                                "example": "https://cf.bstatic.com/xdata/images/hotel/square240/864090609.webp"
+                                "example": "https://cf.bstatic.com/xdata/images/hotel/square240/197093489.webp?k=00143add9a386ddd3598d2bc5448bdff253aeb84a441c8228ec178b0b603e180&o="
                               },
                               "detail": {
                                 "type": [
                                   "object",
                                   "null"
                                 ],
-                                "description": "Full property detail (present for the top detail_count results when details=true; null on fetch failure, absent beyond detail_count)",
                                 "properties": {
                                   "name": {
                                     "type": [
                                       "string",
                                       "null"
                                     ],
-                                    "example": "MAX Hotel Amsterdam"
+                                    "example": "Florea Palace"
                                   },
                                   "hotel_id": {
                                     "type": [
                                       "string",
                                       "null"
                                     ],
-                                    "example": "nl/hotelmaxadam"
+                                    "example": "it/florea"
                                   },
                                   "url": {
                                     "type": [
                                       "string",
                                       "null"
                                     ],
-                                    "format": "uri",
-                                    "example": "https://www.booking.com/hotel/nl/hotelmaxadam.html"
+                                    "example": "https://www.booking.com/hotel/it/florea.html"
                                   },
                                   "description": {
                                     "type": [
                                       "string",
                                       "null"
                                     ],
-                                    "example": "MAX Hotel Amsterdam is located near the Heineken Experience and the Albert Cuyp market."
+                                    "example": "Florea Palace is located in Rome, just a 17-minute walk from Roman Forum and one mile from Quirinale Palace."
                                   },
                                   "address": {
                                     "type": [
@@ -442,42 +420,42 @@
                                           "string",
                                           "null"
                                         ],
-                                        "example": "Hemonystraat 7S, 1074 BK Amsterdam, Netherlands"
+                                        "example": "Corso Vittorio Emanuele II 173, Navona, 00186 Rome, Italy"
                                       },
                                       "street": {
                                         "type": [
                                           "string",
                                           "null"
                                         ],
-                                        "example": "Hemonystraat 7S"
+                                        "example": "Corso Vittorio Emanuele II 173"
                                       },
                                       "locality": {
                                         "type": [
                                           "string",
                                           "null"
                                         ],
-                                        "example": "Amsterdam"
+                                        "example": "Corso Vittorio Emanuele II 173"
                                       },
                                       "region": {
                                         "type": [
                                           "string",
                                           "null"
                                         ],
-                                        "example": "Noord-Holland"
+                                        "example": "Lazio"
                                       },
                                       "postal_code": {
                                         "type": [
                                           "string",
                                           "null"
                                         ],
-                                        "example": "1074 BK"
+                                        "example": "00186"
                                       },
                                       "country": {
                                         "type": [
                                           "string",
                                           "null"
                                         ],
-                                        "example": "Netherlands"
+                                        "example": "Italy"
                                       }
                                     }
                                   },
@@ -486,21 +464,20 @@
                                       "number",
                                       "null"
                                     ],
-                                    "example": 6.6
+                                    "example": 8.8
                                   },
                                   "review_count": {
                                     "type": [
                                       "integer",
                                       "null"
                                     ],
-                                    "example": 1606
+                                    "example": 1396
                                   },
                                   "rating_best": {
                                     "type": [
-                                      "number",
+                                      "integer",
                                       "null"
                                     ],
-                                    "description": "Review score scale max (10)",
                                     "example": 10
                                   },
                                   "image": {
@@ -508,92 +485,94 @@
                                       "string",
                                       "null"
                                     ],
-                                    "format": "uri",
-                                    "example": "https://cf.bstatic.com/xdata/images/hotel/max500/864090609.jpg"
+                                    "example": "https://cf.bstatic.com/xdata/images/hotel/max500/197093460.jpg?k=fb6685fb8432fa901dd2ce8d0a18139d7caf5e164458c0ad32da590d892214a4&o=&hp=1"
                                   },
                                   "price": {
-                                    "type": [
-                                      "string",
-                                      "null"
-                                    ],
+                                    "type": "null",
                                     "example": null
                                   },
                                   "price_amount": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
+                                    "type": "null",
                                     "example": null
                                   },
                                   "currency": {
-                                    "type": [
-                                      "string",
-                                      "null"
-                                    ],
+                                    "type": "null",
                                     "example": null
                                   }
                                 }
                               }
                             }
                           }
-                        }
-                      }
-                    },
-                    "cached": {
-                      "type": [
-                        "boolean",
-                        "null"
-                      ],
-                      "example": false
-                    },
-                    "source": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "example": "booking:combo"
-                    },
-                    "pagination": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "total": {
+                        },
+                        "pagination": {
                           "type": [
-                            "integer",
+                            "object",
                             "null"
                           ],
-                          "description": "Number of items in the returned array (this page's source page)",
-                          "example": 25
+                          "properties": {
+                            "count": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "example": 25
+                            },
+                            "has_more": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ],
+                              "example": true
+                            },
+                            "next_cursor": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "example": "WzEsIjhmYjc2OGM5IixudWxsLDAseyJwYWdlIjoyfV0"
+                            }
+                          }
                         },
-                        "limit": {
+                        "fetched_at": {
                           "type": [
-                            "integer",
+                            "string",
                             "null"
                           ],
-                          "example": 5
+                          "example": "2026-11-27T09:52:19.452Z"
                         },
-                        "offset": {
+                        "age": {
                           "type": [
                             "integer",
                             "null"
                           ],
                           "example": 0
+                        }
+                      }
+                    },
+                    "cached": {
+                      "type": "boolean",
+                      "description": "Whether this answer was served from the stored copy."
+                    },
+                    "source": {
+                      "description": "Where the data was read from."
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "limit": {
+                          "type": "integer"
+                        },
+                        "offset": {
+                          "type": "integer"
                         },
                         "count": {
-                          "type": [
-                            "integer",
-                            "null"
-                          ],
-                          "example": 5
+                          "type": "integer"
                         },
                         "has_more": {
-                          "type": [
-                            "boolean",
-                            "null"
-                          ],
-                          "example": true
+                          "type": "boolean"
                         },
                         "next_cursor": {
                           "$ref": "#/components/schemas/NextCursor"
@@ -606,7 +585,12 @@
                     "age": {
                       "$ref": "#/components/schemas/Age"
                     }
-                  }
+                  },
+                  "required": [
+                    "data",
+                    "cached",
+                    "source"
+                  ]
                 }
               }
             }
@@ -638,15 +622,15 @@
     "/hotel/{country}/{slug}": {
       "get": {
         "operationId": "hotelByCountryAndSlug",
-        "summary": "Property details",
-        "description": "Fetch a single property's details: name, description, address, review score and stay price.\n\nEach successful request uses 10 credits.",
-        "x-credits": 10,
+        "summary": "Hotel",
+        "description": "One Booking.com property: name, description, postal address, guest review score and count, main photo and, when stay dates are given, the lowest total price shown for the stay (null without dates or when nothing is available).\n\nEach successful request uses 25 credits.",
+        "x-credits": 25,
         "parameters": [
           {
             "name": "country",
             "in": "path",
             "required": true,
-            "description": "Booking country code from a search result's hotel_id (path param)",
+            "description": "Booking country code, the part before \"/\" in a search result's hotel_id, e.g. \"nl\"",
             "schema": {
               "type": "string"
             },
@@ -656,7 +640,7 @@
             "name": "slug",
             "in": "path",
             "required": true,
-            "description": "Booking property slug from a search result's hotel_id (path param)",
+            "description": "Booking property slug, the part after \"/\" in a search result's hotel_id, e.g. \"hotelmaxadam\"",
             "schema": {
               "type": "string"
             },
@@ -666,28 +650,39 @@
             "name": "checkin",
             "in": "query",
             "required": false,
-            "description": "Check-in date YYYY-MM-DD",
+            "description": "check-in date YYYY-MM-DD (pair with checkout)",
             "schema": {
-              "type": "string",
-              "format": "date"
-            },
-            "example": "2027-01-14"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
           },
           {
             "name": "checkout",
             "in": "query",
             "required": false,
-            "description": "Check-out date YYYY-MM-DD",
+            "description": "check-out date YYYY-MM-DD",
             "schema": {
-              "type": "string",
-              "format": "date"
-            },
-            "example": "2027-01-16"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
           },
           {
             "name": "adults",
             "in": "query",
             "required": false,
+            "description": "number of adults",
             "schema": {
               "type": "integer",
               "default": 2
@@ -698,21 +693,12 @@
             "name": "rooms",
             "in": "query",
             "required": false,
+            "description": "number of rooms",
             "schema": {
               "type": "integer",
               "default": 1
             },
             "example": 1
-          },
-          {
-            "name": "refresh",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "default": false
-            },
-            "example": false
           },
           {
             "$ref": "#/components/parameters/MaxAge"
@@ -740,6 +726,12 @@
                   "type": "integer"
                 }
               },
+              "x-maviapi-unknown-params": {
+                "description": "Query params this endpoint does not take, comma separated; they were ignored. Send `x-maviapi-strict: 1` to get a free `400 unknown_param` instead.",
+                "schema": {
+                  "type": "string"
+                }
+              },
               "Age": {
                 "description": "Seconds since the data was read from the site, as the body's `age`.",
                 "schema": {
@@ -760,10 +752,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "name": {
                           "type": [
@@ -784,7 +773,6 @@
                             "string",
                             "null"
                           ],
-                          "format": "uri",
                           "example": "https://www.booking.com/hotel/nl/hotelmaxadam.html"
                         },
                         "description": {
@@ -792,7 +780,7 @@
                             "string",
                             "null"
                           ],
-                          "example": "MAX Hotel Amsterdam is located near the Heineken Experience and the Albert Cuyp market."
+                          "example": "MAX Hotel Amsterdam Next Building is located only 984 feet from the Heineken Experience and the Albert Cuyp market."
                         },
                         "address": {
                           "type": [
@@ -819,7 +807,7 @@
                                 "string",
                                 "null"
                               ],
-                              "example": "Amsterdam"
+                              "example": "Hemonystraat 7S"
                             },
                             "region": {
                               "type": [
@@ -849,21 +837,20 @@
                             "number",
                             "null"
                           ],
-                          "example": 6.6
+                          "example": 6.7
                         },
                         "review_count": {
                           "type": [
                             "integer",
                             "null"
                           ],
-                          "example": 1606
+                          "example": 1482
                         },
                         "rating_best": {
                           "type": [
-                            "number",
+                            "integer",
                             "null"
                           ],
-                          "description": "Review score scale max (10)",
                           "example": 10
                         },
                         "image": {
@@ -871,46 +858,42 @@
                             "string",
                             "null"
                           ],
-                          "format": "uri",
-                          "example": "https://cf.bstatic.com/xdata/images/hotel/max500/864090609.jpg"
+                          "example": "https://cf.bstatic.com/xdata/images/hotel/max500/864090609.jpg?k=58455e1361d5f7b91c787daac55e1e8b2820af943fb2ee02c9f522e963912d3f&o=&hp=1"
                         },
                         "price": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": "null",
                           "example": null
                         },
                         "price_amount": {
-                          "type": [
-                            "number",
-                            "null"
-                          ],
+                          "type": "null",
                           "example": null
                         },
                         "currency": {
+                          "type": "null",
+                          "example": null
+                        },
+                        "fetched_at": {
                           "type": [
                             "string",
                             "null"
                           ],
-                          "example": null
+                          "example": "2026-11-27T09:52:16.624Z"
+                        },
+                        "age": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "example": 0
                         }
                       }
                     },
                     "cached": {
-                      "type": [
-                        "boolean",
-                        "null"
-                      ],
-                      "example": false
+                      "type": "boolean",
+                      "description": "Whether this answer was served from the stored copy."
                     },
                     "source": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "format": "uri",
-                      "example": "https://www.booking.com/hotel/nl/hotelmaxadam.html"
+                      "description": "Where the data was read from."
                     },
                     "fetched_at": {
                       "$ref": "#/components/schemas/FetchedAt"
@@ -918,7 +901,12 @@
                     "age": {
                       "$ref": "#/components/schemas/Age"
                     }
-                  }
+                  },
+                  "required": [
+                    "data",
+                    "cached",
+                    "source"
+                  ]
                 }
               }
             }
@@ -947,17 +935,18 @@
     "/search": {
       "get": {
         "operationId": "search",
-        "summary": "Search accommodations",
-        "description": "Search accommodations by location and optional stay dates; returns properties with price, star class, review score and distance.\n\nEach successful request uses 10 credits.",
-        "x-credits": 10,
+        "summary": "Search",
+        "description": "Properties Booking.com lists for a destination, in Booking's own popularity order, 25 per page, with star class, guest review score, distance from the centre and, when stay dates are given, the total stay price. `total` is how many properties Booking holds for the search.\n\nEach successful request uses 25 credits.",
+        "x-credits": 25,
         "parameters": [
           {
             "name": "location",
             "in": "query",
-            "required": true,
-            "description": "Destination free-text (city, region, landmark). Alias: ss, q.",
+            "required": false,
+            "description": "destination free text (city, region, landmark), e.g. \"Amsterdam\"",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "default": "Amsterdam"
             },
             "example": "Amsterdam"
           },
@@ -965,29 +954,39 @@
             "name": "checkin",
             "in": "query",
             "required": false,
-            "description": "Check-in date YYYY-MM-DD (pair with checkout; pricing only appears with dates)",
+            "description": "check-in date YYYY-MM-DD (pair with checkout; prices appear only with dates)",
             "schema": {
-              "type": "string",
-              "format": "date"
-            },
-            "example": "2027-01-14"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
           },
           {
             "name": "checkout",
             "in": "query",
             "required": false,
-            "description": "Check-out date YYYY-MM-DD",
+            "description": "check-out date YYYY-MM-DD",
             "schema": {
-              "type": "string",
-              "format": "date"
-            },
-            "example": "2027-01-16"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
           },
           {
             "name": "adults",
             "in": "query",
             "required": false,
-            "description": "Number of adults",
+            "description": "number of adults",
             "schema": {
               "type": "integer",
               "default": 2
@@ -998,7 +997,7 @@
             "name": "children",
             "in": "query",
             "required": false,
-            "description": "Number of children (default age 10 each)",
+            "description": "number of children (each taken as 10 years old)",
             "schema": {
               "type": "integer",
               "default": 0
@@ -1009,7 +1008,7 @@
             "name": "rooms",
             "in": "query",
             "required": false,
-            "description": "Number of rooms",
+            "description": "number of rooms",
             "schema": {
               "type": "integer",
               "default": 1
@@ -1020,7 +1019,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "Source result page (1-based; each page ~25 properties, maps to Booking offset (page-1)*25)",
+            "description": "result page, 1-based; page n holds results (n-1)*25+1 .. n*25",
             "schema": {
               "type": "integer",
               "default": 1
@@ -1031,34 +1030,24 @@
             "name": "limit",
             "in": "query",
             "required": false,
-            "description": "Max items to return from the page",
+            "description": "Rows in one page, 1 to 200 (default 50).",
             "schema": {
               "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
               "default": 50
-            },
-            "example": 5
+            }
           },
           {
             "name": "offset",
             "in": "query",
             "required": false,
-            "description": "Offset within the returned page",
+            "description": "Rows to skip before the page starts (default 0).",
             "schema": {
               "type": "integer",
+              "minimum": 0,
               "default": 0
-            },
-            "example": 0
-          },
-          {
-            "name": "refresh",
-            "in": "query",
-            "required": false,
-            "description": "Bypass and repopulate the cache",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            },
-            "example": false
+            }
           },
           {
             "$ref": "#/components/parameters/Fields"
@@ -1092,6 +1081,12 @@
                   "type": "integer"
                 }
               },
+              "x-maviapi-unknown-params": {
+                "description": "Query params this endpoint does not take, comma separated; they were ignored. Send `x-maviapi-strict: 1` to get a free `400 unknown_param` instead.",
+                "schema": {
+                  "type": "string"
+                }
+              },
               "Age": {
                 "description": "Seconds since the data was read from the site, as the body's `age`.",
                 "schema": {
@@ -1112,10 +1107,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
+                      "type": "object",
                       "properties": {
                         "location": {
                           "type": [
@@ -1125,18 +1117,12 @@
                           "example": "Amsterdam"
                         },
                         "checkin": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
-                          "example": "2026-09-10"
+                          "type": "null",
+                          "example": null
                         },
                         "checkout": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
-                          "example": "2026-09-12"
+                          "type": "null",
+                          "example": null
                         },
                         "adults": {
                           "type": [
@@ -1171,15 +1157,14 @@
                             "integer",
                             "null"
                           ],
-                          "description": "True total properties matching on Booking (far larger than one page)",
-                          "example": 349
+                          "example": 1120
                         },
                         "count": {
                           "type": [
                             "integer",
                             "null"
                           ],
-                          "example": 5
+                          "example": 25
                         },
                         "results": {
                           "type": [
@@ -1194,15 +1179,14 @@
                                   "string",
                                   "null"
                                 ],
-                                "example": "MAX Hotel Amsterdam"
+                                "example": "The Social Hub Amsterdam City"
                               },
                               "hotel_id": {
                                 "type": [
                                   "string",
                                   "null"
                                 ],
-                                "description": "Booking country/slug id; feed to /hotel/{country}/{slug}",
-                                "example": "nl/hotelmaxadam"
+                                "example": "nl/the-social-hub-amsterdam-city"
                               },
                               "country": {
                                 "type": [
@@ -1216,144 +1200,141 @@
                                   "string",
                                   "null"
                                 ],
-                                "example": "hotelmaxadam"
+                                "example": "the-social-hub-amsterdam-city"
                               },
                               "url": {
                                 "type": [
                                   "string",
                                   "null"
                                 ],
-                                "format": "uri",
-                                "example": "https://www.booking.com/hotel/nl/hotelmaxadam.html"
+                                "example": "https://www.booking.com/hotel/nl/the-social-hub-amsterdam-city.html"
                               },
                               "price": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
-                                "description": "Displayed stay price (only present when checkin/checkout given)",
-                                "example": "€ 219"
+                                "type": "null",
+                                "example": null
                               },
                               "price_amount": {
-                                "type": [
-                                  "number",
-                                  "null"
-                                ],
-                                "example": 219
+                                "type": "null",
+                                "example": null
                               },
                               "currency": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
-                                "example": "€"
+                                "type": "null",
+                                "example": null
                               },
                               "stars": {
                                 "type": [
                                   "integer",
                                   "null"
                                 ],
-                                "description": "Official star class (1-5), null for unrated properties",
-                                "example": 2
+                                "example": 4
                               },
                               "review_score": {
                                 "type": [
                                   "number",
                                   "null"
                                 ],
-                                "description": "Guest review score out of 10",
-                                "example": 6.6
+                                "example": 8.6
                               },
                               "review_label": {
                                 "type": [
                                   "string",
                                   "null"
                                 ],
-                                "example": "Very Good"
+                                "example": "Excellent"
                               },
                               "review_count": {
                                 "type": [
                                   "integer",
                                   "null"
                                 ],
-                                "example": 1606
+                                "example": 10123
                               },
                               "distance": {
                                 "type": [
                                   "string",
                                   "null"
                                 ],
-                                "example": "1.8 km from downtown"
+                                "example": "2.4 km from downtown"
                               },
                               "image": {
                                 "type": [
                                   "string",
                                   "null"
                                 ],
-                                "format": "uri",
-                                "example": "https://cf.bstatic.com/xdata/images/hotel/square240/864090609.webp"
+                                "example": "https://cf.bstatic.com/xdata/images/hotel/square240/842602876.webp?k=5b117730581277c4c2c900ecc70c9f38e00541bf1d7f72fa11100d901224427a&o="
                               }
                             }
                           }
-                        }
-                      }
-                    },
-                    "cached": {
-                      "type": [
-                        "boolean",
-                        "null"
-                      ],
-                      "example": false
-                    },
-                    "source": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "format": "uri",
-                      "example": "https://www.booking.com/searchresults.html?ss=Amsterdam&checkin=2026-09-10&checkout=2026-09-12"
-                    },
-                    "pagination": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "total": {
+                        },
+                        "pagination": {
                           "type": [
-                            "integer",
+                            "object",
                             "null"
                           ],
-                          "description": "Number of items in the returned array (this page's source page)",
-                          "example": 25
+                          "properties": {
+                            "count": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "example": 25
+                            },
+                            "has_more": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ],
+                              "example": true
+                            },
+                            "next_cursor": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "example": "WzEsIjhhZjEzOWI3IixudWxsLDAseyJwYWdlIjoyfV0"
+                            }
+                          }
                         },
-                        "limit": {
+                        "fetched_at": {
                           "type": [
-                            "integer",
+                            "string",
                             "null"
                           ],
-                          "example": 5
+                          "example": "2026-11-27T09:52:15.312Z"
                         },
-                        "offset": {
+                        "age": {
                           "type": [
                             "integer",
                             "null"
                           ],
                           "example": 0
+                        }
+                      }
+                    },
+                    "cached": {
+                      "type": "boolean",
+                      "description": "Whether this answer was served from the stored copy."
+                    },
+                    "source": {
+                      "description": "Where the data was read from."
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer"
+                        },
+                        "limit": {
+                          "type": "integer"
+                        },
+                        "offset": {
+                          "type": "integer"
                         },
                         "count": {
-                          "type": [
-                            "integer",
-                            "null"
-                          ],
-                          "example": 5
+                          "type": "integer"
                         },
                         "has_more": {
-                          "type": [
-                            "boolean",
-                            "null"
-                          ],
-                          "example": true
+                          "type": "boolean"
                         },
                         "next_cursor": {
                           "$ref": "#/components/schemas/NextCursor"
@@ -1366,7 +1347,12 @@
                     "age": {
                       "$ref": "#/components/schemas/Age"
                     }
-                  }
+                  },
+                  "required": [
+                    "data",
+                    "cached",
+                    "source"
+                  ]
                 }
               }
             }
@@ -1485,7 +1471,7 @@
     },
     "responses": {
       "BadRequest": {
-        "description": "A parameter is missing or cannot be used.",
+        "description": "A parameter is missing or cannot be used (`bad_request`), or, with the `x-maviapi-strict: 1` request header, a query param the operation does not take was sent (`unknown_param`, with the names in `params`).",
         "content": {
           "application/json": {
             "schema": {

@@ -152,9 +152,9 @@ Console.WriteLine(result);
 
 | Endpoint | What it returns | Credits per call |
 |---|---|---|
-| [`GET /explore`](#get-explore) | Trip-planner combo: search a destination and enrich the top results with full property details in one call. | 10 |
-| [`GET /hotel/{country}/{slug}`](#get-hotelcountryslug) | Fetch a single property's details: name, description, address, review score and stay price. | 10 |
-| [`GET /search`](#get-search) | Search accommodations by location and optional stay dates; returns properties with price, star class, review score and distance. | 10 |
+| [`GET /explore`](#get-explore) | Search a destination (same results as /search, 25 per page in Booking's popularity order) and attach full property details (description, address, rating scale, large photo, stay price) as `detail` to the top results. | 25 |
+| [`GET /hotel/{country}/{slug}`](#get-hotelcountryslug) | One Booking.com property: name, description, postal address, guest review score and count, main photo and, when stay dates are given, the lowest total price shown for the stay (null without dates or when nothing is available). | 25 |
+| [`GET /search`](#get-search) | Properties Booking.com lists for a destination, in Booking's own popularity order, 25 per page, with star class, guest review score, distance from the centre and, when stay dates are given, the total stay price. | 25 |
 
 Try each one in the browser on the [Booking.com API page](https://maviapi.com/apis/booking?utm_source=github&utm_medium=readme&utm_campaign=sdk-booking).
 
@@ -168,7 +168,7 @@ A request the API answers with an error status raises an `ApiError` (in Go, retu
 
 | Status | Code | Meaning |
 |---|---|---|
-| 400 | `bad_request` | A parameter is missing or cannot be used. |
+| 400 | `bad_request` | A parameter is missing or cannot be used (`bad_request`), or, with the `x-maviapi-strict: 1` request header, a query param the operation does not take was sent (`unknown_param`, with the names in `params`). |
 | 401 | `missing_api_key` | No API key was sent, or the key is invalid or revoked (`missing_api_key`, `invalid_api_key`). |
 | 402 | `credit_limit_reached` | The plan's credits for this period are used up. |
 | 403 | `account_banned` | The account that owns the key is suspended. |
@@ -178,30 +178,29 @@ A request the API answers with an error status raises an `ApiError` (in Go, retu
 
 ## Endpoint reference
 
-Base URL: `https://api.maviapi.com/v1/sites/booking`. API version 2026-11-26. The same contract is in [`openapi.json`](openapi.json).
+Base URL: `https://api.maviapi.com/v1/sites/booking`. API version 2026-11-27. The same contract is in [`openapi.json`](openapi.json).
 
 ### `GET /explore`
 
-Trip-planner combo: search a destination and enrich the top results with full property details in one call.
+Search a destination (same results as /search, 25 per page in Booking's popularity order) and attach full property details (description, address, rating scale, large photo, stay price) as `detail` to the top results. `detail` is null for a result whose details could not be fetched and absent beyond the first detail_count results or when details=false.
 
-Each successful request uses 10 credits.
+Each successful request uses 25 credits.
 
 Methods: `explore` (Python, JavaScript/TypeScript, PHP, Ruby, Java) · `Explore` (Go) · `ExploreAsync` (C#)
 
 Parameters:
 
-- `q` (string, required): Destination free-text (alias location/ss). Example: `Rome`.
-- `checkin` (string, optional): Example: `2027-01-14`.
-- `checkout` (string, optional): Example: `2027-01-16`.
-- `adults` (integer, optional): Example: `2`.
-- `children` (integer, optional): Example: `0`.
-- `rooms` (integer, optional): Example: `1`.
-- `page` (integer, optional): Example: `1`.
-- `details` (boolean, optional): Enrich the top results with full property details. One of: `true`, `false`. Example: `true`.
-- `detail_count` (integer, optional): How many top results to enrich (1-5). Example: `3`.
-- `limit` (integer, optional): Example: `3`.
-- `offset` (integer, optional): Example: `0`.
-- `refresh` (boolean, optional): Example: `false`.
+- `q` (string, optional): destination free text (city, region, landmark), e.g. "Rome". Example: `Rome`.
+- `checkin` (string, optional): check-in date YYYY-MM-DD (pair with checkout; prices appear only with dates).
+- `checkout` (string, optional): check-out date YYYY-MM-DD.
+- `adults` (integer, optional): number of adults. Example: `2`.
+- `children` (integer, optional): number of children (each taken as 10 years old). Example: `0`.
+- `rooms` (integer, optional): number of rooms. Example: `1`.
+- `page` (integer, optional): result page, 1-based; page n holds results (n-1)*25+1 .. n*25. Example: `1`.
+- `details` (boolean, optional): true to enrich the top results with full property details. Example: `true`.
+- `detail_count` (integer, optional): how many top results to enrich, 1-5. Example: `3`.
+- `limit` (integer, optional): Rows in one page, 1 to 200 (default 50).
+- `offset` (integer, optional): Rows to skip before the page starts (default 0).
 - `undefined` (string, optional)
 - `undefined` (string, optional)
 - `undefined` (string, optional)
@@ -213,63 +212,70 @@ Parameters:
 {
   "data": {
     "query": "Rome",
-    "checkin": "2026-09-10",
-    "checkout": "2026-09-12",
+    "checkin": null,
+    "checkout": null,
     "adults": 2,
     "children": 0,
     "rooms": 1,
     "page": 1,
     "details": true,
-    "total": 6487,
-    "count": 3,
+    "total": 9734,
+    "count": 25,
     "results": [
       {
-        "name": "MAX Hotel Amsterdam",
-        "hotel_id": "nl/hotelmaxadam",
-        "country": "nl",
-        "hotel_slug": "hotelmaxadam",
-        "url": "https://www.booking.com/hotel/nl/hotelmaxadam.html",
-        "price": "€ 219",
-        "price_amount": 219,
-        "currency": "€",
-        "stars": 2,
-        "review_score": 6.6,
-        "review_label": "Very Good",
-        "review_count": 1606,
-        "distance": "1.8 km from downtown",
-        "image": "https://cf.bstatic.com/xdata/images/hotel/square240/864090609.webp",
+        "name": "Florea Palace",
+        "hotel_id": "it/florea",
+        "country": "it",
+        "hotel_slug": "florea",
+        "url": "https://www.booking.com/hotel/it/florea.html",
+        "price": null,
+        "price_amount": null,
+        "currency": null,
+        "stars": null,
+        "review_score": 8.8,
+        "review_label": "Excellent",
+        "review_count": 1396,
+        "distance": null,
+        "image": "https://cf.bstatic.com/xdata/images/hotel/square240/197093489.webp?k=00143add9a386ddd3598d2bc5448bdff253aeb84a441c8228ec178b0b603e180&o=",
         "detail": {
-          "name": "MAX Hotel Amsterdam",
-          "hotel_id": "nl/hotelmaxadam",
-          "url": "https://www.booking.com/hotel/nl/hotelmaxadam.html",
-          "description": "MAX Hotel Amsterdam is located near the Heineken Experience and the Albert Cuyp market.",
+          "name": "Florea Palace",
+          "hotel_id": "it/florea",
+          "url": "https://www.booking.com/hotel/it/florea.html",
+          "description": "Florea Palace is located in Rome, just a 17-minute walk from Roman Forum and one mile from Quirinale Palace.",
           "address": {
-            "full": "Hemonystraat 7S, 1074 BK Amsterdam, Netherlands",
-            "street": "Hemonystraat 7S",
-            "locality": "Amsterdam",
-            "region": "Noord-Holland",
-            "postal_code": "1074 BK",
-            "country": "Netherlands"
+            "full": "Corso Vittorio Emanuele II 173, Navona, 00186 Rome, Italy",
+            "street": "Corso Vittorio Emanuele II 173",
+            "locality": "Corso Vittorio Emanuele II 173",
+            "region": "Lazio",
+            "postal_code": "00186",
+            "country": "Italy"
           },
-          "review_score": 6.6,
-          "review_count": 1606,
+          "review_score": 8.8,
+          "review_count": 1396,
           "rating_best": 10,
-          "image": "https://cf.bstatic.com/xdata/images/hotel/max500/864090609.jpg",
+          "image": "https://cf.bstatic.com/xdata/images/hotel/max500/197093460.jpg?k=fb6685fb8432fa901dd2ce8d0a18139d7caf5e164458c0ad32da590d892214a4&o=&hp=1",
           "price": null,
           "price_amount": null,
           "currency": null
         }
       }
-    ]
+    ],
+    "pagination": {
+      "count": 25,
+      "has_more": true,
+      "next_cursor": "WzEsIjhmYjc2OGM5IixudWxsLDAseyJwYWdlIjoyfV0"
+    },
+    "fetched_at": "2026-11-27T09:52:19.452Z",
+    "age": 0
   },
-  "cached": false,
-  "source": "booking:combo",
+  "cached": null,
+  "source": null,
   "pagination": {
-    "total": 25,
-    "limit": 5,
-    "offset": 0,
-    "count": 5,
-    "has_more": true,
+    "total": null,
+    "limit": null,
+    "offset": null,
+    "count": null,
+    "has_more": null,
     "next_cursor": null
   },
   "fetched_at": null,
@@ -281,21 +287,20 @@ Parameters:
 
 ### `GET /hotel/{country}/{slug}`
 
-Fetch a single property's details: name, description, address, review score and stay price.
+One Booking.com property: name, description, postal address, guest review score and count, main photo and, when stay dates are given, the lowest total price shown for the stay (null without dates or when nothing is available).
 
-Each successful request uses 10 credits.
+Each successful request uses 25 credits.
 
 Methods: `hotel_by_country_and_slug` (Python, Ruby) · `hotelByCountryAndSlug` (JavaScript/TypeScript, PHP, Java) · `HotelByCountryAndSlug` (Go) · `HotelByCountryAndSlugAsync` (C#)
 
 Parameters:
 
-- `country` (string, required, in the path): Booking country code from a search result's hotel_id (path param). Example: `nl`.
-- `slug` (string, required, in the path): Booking property slug from a search result's hotel_id (path param). Example: `hotelmaxadam`.
-- `checkin` (string, optional): Check-in date YYYY-MM-DD. Example: `2027-01-14`.
-- `checkout` (string, optional): Check-out date YYYY-MM-DD. Example: `2027-01-16`.
-- `adults` (integer, optional): Example: `2`.
-- `rooms` (integer, optional): Example: `1`.
-- `refresh` (boolean, optional): Example: `false`.
+- `country` (string, required, in the path): Booking country code, the part before "/" in a search result's hotel_id, e.g. "nl". Example: `nl`.
+- `slug` (string, required, in the path): Booking property slug, the part after "/" in a search result's hotel_id, e.g. "hotelmaxadam". Example: `hotelmaxadam`.
+- `checkin` (string, optional): check-in date YYYY-MM-DD (pair with checkout).
+- `checkout` (string, optional): check-out date YYYY-MM-DD.
+- `adults` (integer, optional): number of adults. Example: `2`.
+- `rooms` (integer, optional): number of rooms. Example: `1`.
 - `undefined` (string, optional)
 
 <details>
@@ -307,25 +312,27 @@ Parameters:
     "name": "MAX Hotel Amsterdam",
     "hotel_id": "nl/hotelmaxadam",
     "url": "https://www.booking.com/hotel/nl/hotelmaxadam.html",
-    "description": "MAX Hotel Amsterdam is located near the Heineken Experience and the Albert Cuyp market.",
+    "description": "MAX Hotel Amsterdam Next Building is located only 984 feet from the Heineken Experience and the Albert Cuyp market.",
     "address": {
       "full": "Hemonystraat 7S, 1074 BK Amsterdam, Netherlands",
       "street": "Hemonystraat 7S",
-      "locality": "Amsterdam",
+      "locality": "Hemonystraat 7S",
       "region": "Noord-Holland",
       "postal_code": "1074 BK",
       "country": "Netherlands"
     },
-    "review_score": 6.6,
-    "review_count": 1606,
+    "review_score": 6.7,
+    "review_count": 1482,
     "rating_best": 10,
-    "image": "https://cf.bstatic.com/xdata/images/hotel/max500/864090609.jpg",
+    "image": "https://cf.bstatic.com/xdata/images/hotel/max500/864090609.jpg?k=58455e1361d5f7b91c787daac55e1e8b2820af943fb2ee02c9f522e963912d3f&o=&hp=1",
     "price": null,
     "price_amount": null,
-    "currency": null
+    "currency": null,
+    "fetched_at": "2026-11-27T09:52:16.624Z",
+    "age": 0
   },
-  "cached": false,
-  "source": "https://www.booking.com/hotel/nl/hotelmaxadam.html",
+  "cached": null,
+  "source": null,
   "fetched_at": null,
   "age": null
 }
@@ -335,24 +342,23 @@ Parameters:
 
 ### `GET /search`
 
-Search accommodations by location and optional stay dates; returns properties with price, star class, review score and distance.
+Properties Booking.com lists for a destination, in Booking's own popularity order, 25 per page, with star class, guest review score, distance from the centre and, when stay dates are given, the total stay price. `total` is how many properties Booking holds for the search.
 
-Each successful request uses 10 credits.
+Each successful request uses 25 credits.
 
 Methods: `search` (Python, JavaScript/TypeScript, PHP, Ruby, Java) · `Search` (Go) · `SearchAsync` (C#)
 
 Parameters:
 
-- `location` (string, required): Destination free-text (city, region, landmark). Alias: ss, q. Example: `Amsterdam`.
-- `checkin` (string, optional): Check-in date YYYY-MM-DD (pair with checkout; pricing only appears with dates). Example: `2027-01-14`.
-- `checkout` (string, optional): Check-out date YYYY-MM-DD. Example: `2027-01-16`.
-- `adults` (integer, optional): Number of adults. Example: `2`.
-- `children` (integer, optional): Number of children (default age 10 each). Example: `0`.
-- `rooms` (integer, optional): Number of rooms. Example: `1`.
-- `page` (integer, optional): Source result page (1-based; each page ~25 properties, maps to Booking offset (page-1)*25). Example: `1`.
-- `limit` (integer, optional): Max items to return from the page. Example: `5`.
-- `offset` (integer, optional): Offset within the returned page. Example: `0`.
-- `refresh` (boolean, optional): Bypass and repopulate the cache. Example: `false`.
+- `location` (string, optional): destination free text (city, region, landmark), e.g. "Amsterdam". Example: `Amsterdam`.
+- `checkin` (string, optional): check-in date YYYY-MM-DD (pair with checkout; prices appear only with dates).
+- `checkout` (string, optional): check-out date YYYY-MM-DD.
+- `adults` (integer, optional): number of adults. Example: `2`.
+- `children` (integer, optional): number of children (each taken as 10 years old). Example: `0`.
+- `rooms` (integer, optional): number of rooms. Example: `1`.
+- `page` (integer, optional): result page, 1-based; page n holds results (n-1)*25+1 .. n*25. Example: `1`.
+- `limit` (integer, optional): Rows in one page, 1 to 200 (default 50).
+- `offset` (integer, optional): Rows to skip before the page starts (default 0).
 - `undefined` (string, optional)
 - `undefined` (string, optional)
 - `undefined` (string, optional)
@@ -364,41 +370,48 @@ Parameters:
 {
   "data": {
     "location": "Amsterdam",
-    "checkin": "2026-09-10",
-    "checkout": "2026-09-12",
+    "checkin": null,
+    "checkout": null,
     "adults": 2,
     "children": 0,
     "rooms": 1,
     "page": 1,
-    "total": 349,
-    "count": 5,
+    "total": 1120,
+    "count": 25,
     "results": [
       {
-        "name": "MAX Hotel Amsterdam",
-        "hotel_id": "nl/hotelmaxadam",
+        "name": "The Social Hub Amsterdam City",
+        "hotel_id": "nl/the-social-hub-amsterdam-city",
         "country": "nl",
-        "hotel_slug": "hotelmaxadam",
-        "url": "https://www.booking.com/hotel/nl/hotelmaxadam.html",
-        "price": "€ 219",
-        "price_amount": 219,
-        "currency": "€",
-        "stars": 2,
-        "review_score": 6.6,
-        "review_label": "Very Good",
-        "review_count": 1606,
-        "distance": "1.8 km from downtown",
-        "image": "https://cf.bstatic.com/xdata/images/hotel/square240/864090609.webp"
+        "hotel_slug": "the-social-hub-amsterdam-city",
+        "url": "https://www.booking.com/hotel/nl/the-social-hub-amsterdam-city.html",
+        "price": null,
+        "price_amount": null,
+        "currency": null,
+        "stars": 4,
+        "review_score": 8.6,
+        "review_label": "Excellent",
+        "review_count": 10123,
+        "distance": "2.4 km from downtown",
+        "image": "https://cf.bstatic.com/xdata/images/hotel/square240/842602876.webp?k=5b117730581277c4c2c900ecc70c9f38e00541bf1d7f72fa11100d901224427a&o="
       }
-    ]
+    ],
+    "pagination": {
+      "count": 25,
+      "has_more": true,
+      "next_cursor": "WzEsIjhhZjEzOWI3IixudWxsLDAseyJwYWdlIjoyfV0"
+    },
+    "fetched_at": "2026-11-27T09:52:15.312Z",
+    "age": 0
   },
-  "cached": false,
-  "source": "https://www.booking.com/searchresults.html?ss=Amsterdam&checkin=2026-09-10&checkout=2026-09-12",
+  "cached": null,
+  "source": null,
   "pagination": {
-    "total": 25,
-    "limit": 5,
-    "offset": 0,
-    "count": 5,
-    "has_more": true,
+    "total": null,
+    "limit": null,
+    "offset": null,
+    "count": null,
+    "has_more": null,
     "next_cursor": null
   },
   "fetched_at": null,
@@ -415,7 +428,7 @@ Parameters:
 - [maviapi MCP server](https://maviapi.com/docs#mcp): the same API as tools for Claude, Cursor and other AI agents.
 - [All maviapi APIs](https://maviapi.com/apis?utm_source=github&utm_medium=readme&utm_campaign=sdk-booking). Need a website that is not there? [Ask for it](https://maviapi.com/?utm_source=github&utm_medium=readme&utm_campaign=sdk-booking) and get an API for it.
 
-Other unofficial SDKs: [Airbnb](https://github.com/maviapi-sdks/airbnb-unofficial-sdk) · [GetYourGuide](https://github.com/maviapi-sdks/getyourguide-unofficial-sdk) · [Google Search](https://github.com/maviapi-sdks/google-search-unofficial-sdk) · [Kiwi.com](https://github.com/maviapi-sdks/kiwi-unofficial-sdk) · [MarineTraffic](https://github.com/maviapi-sdks/marinetraffic-unofficial-sdk) · [Speedtest](https://github.com/maviapi-sdks/speedtest-unofficial-sdk) · [Trainline](https://github.com/maviapi-sdks/trainline-unofficial-sdk) · [Trendyol](https://github.com/maviapi-sdks/trendyol-unofficial-sdk) · [Tripadvisor](https://github.com/maviapi-sdks/tripadvisor-unofficial-sdk) · [Yemeksepeti](https://github.com/maviapi-sdks/yemeksepeti-unofficial-sdk)
+Other unofficial SDKs: [Airbnb](https://github.com/maviapi-sdks/airbnb-unofficial-sdk) · [FlightList](https://github.com/maviapi-sdks/flightlist-unofficial-sdk) · [GetYourGuide](https://github.com/maviapi-sdks/getyourguide-unofficial-sdk) · [Google Search](https://github.com/maviapi-sdks/google-search-unofficial-sdk) · [Kiwi.com](https://github.com/maviapi-sdks/kiwi-unofficial-sdk) · [MarineTraffic](https://github.com/maviapi-sdks/marinetraffic-unofficial-sdk) · [Speedtest](https://github.com/maviapi-sdks/speedtest-unofficial-sdk) · [Trainline](https://github.com/maviapi-sdks/trainline-unofficial-sdk) · [Trendyol](https://github.com/maviapi-sdks/trendyol-unofficial-sdk) · [Tripadvisor](https://github.com/maviapi-sdks/tripadvisor-unofficial-sdk) · [Yemeksepeti](https://github.com/maviapi-sdks/yemeksepeti-unofficial-sdk)
 
 ## License
 

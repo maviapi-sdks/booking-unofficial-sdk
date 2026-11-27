@@ -38,90 +38,92 @@ class BookingClient
     }
 
     /**
-     * Trip-planner combo: search a destination and enrich the top results with full
-     * property details in one call.
+     * Search a destination (same results as /search, 25 per page in Booking's popularity
+     * order) and attach full property details (description, address, rating scale, large
+     * photo, stay price) as `detail` to the top results. `detail` is null for a result
+     * whose details could not be fetched and absent beyond the first detail_count results
+     * or when details=false.
      *
-     * Each successful request uses 10 credits.
+     * Each successful request uses 25 credits.
      *
      * Parameters:
-     *   $q (string, required): Destination free-text (alias location/ss)
-     *   $checkin (string)
-     *   $checkout (string)
-     *   $adults (integer)
-     *   $children (integer)
-     *   $rooms (integer)
-     *   $page (integer)
-     *   $details (boolean): Enrich the top results with full property details. One of:
-     *     true, false
-     *   $detail_count (integer): How many top results to enrich (1-5)
-     *   $limit (integer)
-     *   $offset (integer)
-     *   $refresh (boolean)
+     *   $q (string): destination free text (city, region, landmark), e.g. "Rome"
+     *   $checkin (string): check-in date YYYY-MM-DD (pair with checkout; prices appear
+     *     only with dates)
+     *   $checkout (string): check-out date YYYY-MM-DD
+     *   $adults (integer): number of adults
+     *   $children (integer): number of children (each taken as 10 years old)
+     *   $rooms (integer): number of rooms
+     *   $page (integer): result page, 1-based; page n holds results (n-1)*25+1 .. n*25
+     *   $details (boolean): true to enrich the top results with full property details
+     *   $detail_count (integer): how many top results to enrich, 1-5
+     *   $limit (integer): Rows in one page, 1 to 200 (default 50)
+     *   $offset (integer): Rows to skip before the page starts (default 0)
      *   $undefined (string)
      *   $undefined (string)
      *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function explore(string $q, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $rooms = null, ?int $page = null, ?bool $details = null, ?int $detail_count = null, ?int $limit = null, ?int $offset = null, ?bool $refresh = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function explore(?string $q = null, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $rooms = null, ?int $page = null, ?bool $details = null, ?int $detail_count = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
     {
-        return $this->get('/explore', ['q' => $q, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'rooms' => $rooms, 'page' => $page, 'details' => $details, 'detail_count' => $detail_count, 'limit' => $limit, 'offset' => $offset, 'refresh' => $refresh, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/explore', ['q' => $q, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'rooms' => $rooms, 'page' => $page, 'details' => $details, 'detail_count' => $detail_count, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
     }
 
     /**
-     * Fetch a single property's details: name, description, address, review score and stay
-     * price.
+     * One Booking.com property: name, description, postal address, guest review score and
+     * count, main photo and, when stay dates are given, the lowest total price shown for
+     * the stay (null without dates or when nothing is available).
      *
-     * Each successful request uses 10 credits.
+     * Each successful request uses 25 credits.
      *
      * Parameters:
-     *   $country (string, required): Booking country code from a search result's
-     *     hotel_id (path param)
-     *   $slug (string, required): Booking property slug from a search result's hotel_id
-     *     (path param)
-     *   $checkin (string): Check-in date YYYY-MM-DD
-     *   $checkout (string): Check-out date YYYY-MM-DD
-     *   $adults (integer)
-     *   $rooms (integer)
-     *   $refresh (boolean)
+     *   $country (string, required): Booking country code, the part before "/" in a
+     *     search result's hotel_id, e.g. "nl"
+     *   $slug (string, required): Booking property slug, the part after "/" in a search
+     *     result's hotel_id, e.g. "hotelmaxadam"
+     *   $checkin (string): check-in date YYYY-MM-DD (pair with checkout)
+     *   $checkout (string): check-out date YYYY-MM-DD
+     *   $adults (integer): number of adults
+     *   $rooms (integer): number of rooms
      *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function hotelByCountryAndSlug(string $country, string $slug, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $rooms = null, ?bool $refresh = null, ?string $undefined = null): array
+    public function hotelByCountryAndSlug(string $country, string $slug, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $rooms = null, ?string $undefined = null): array
     {
-        return $this->get('/hotel/{country}/{slug}', ['country' => $country, 'slug' => $slug, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'rooms' => $rooms, 'refresh' => $refresh, undefined => $undefined]);
+        return $this->get('/hotel/{country}/{slug}', ['country' => $country, 'slug' => $slug, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'rooms' => $rooms, undefined => $undefined]);
     }
 
     /**
-     * Search accommodations by location and optional stay dates; returns properties with
-     * price, star class, review score and distance.
+     * Properties Booking.com lists for a destination, in Booking's own popularity order,
+     * 25 per page, with star class, guest review score, distance from the centre and, when
+     * stay dates are given, the total stay price. `total` is how many properties Booking
+     * holds for the search.
      *
-     * Each successful request uses 10 credits.
+     * Each successful request uses 25 credits.
      *
      * Parameters:
-     *   $location (string, required): Destination free-text (city, region, landmark).
-     *     Alias: ss, q
-     *   $checkin (string): Check-in date YYYY-MM-DD (pair with checkout; pricing only
-     *     appears with dates)
-     *   $checkout (string): Check-out date YYYY-MM-DD
-     *   $adults (integer): Number of adults
-     *   $children (integer): Number of children (default age 10 each)
-     *   $rooms (integer): Number of rooms
-     *   $page (integer): Source result page (1-based; each page ~25 properties, maps to
-     *     Booking offset (page-1)*25)
-     *   $limit (integer): Max items to return from the page
-     *   $offset (integer): Offset within the returned page
-     *   $refresh (boolean): Bypass and repopulate the cache
+     *   $location (string): destination free text (city, region, landmark), e.g.
+     *     "Amsterdam"
+     *   $checkin (string): check-in date YYYY-MM-DD (pair with checkout; prices appear
+     *     only with dates)
+     *   $checkout (string): check-out date YYYY-MM-DD
+     *   $adults (integer): number of adults
+     *   $children (integer): number of children (each taken as 10 years old)
+     *   $rooms (integer): number of rooms
+     *   $page (integer): result page, 1-based; page n holds results (n-1)*25+1 .. n*25
+     *   $limit (integer): Rows in one page, 1 to 200 (default 50)
+     *   $offset (integer): Rows to skip before the page starts (default 0)
      *   $undefined (string)
      *   $undefined (string)
      *   $undefined (string)
      *
      * @return array<string, mixed>
      */
-    public function search(string $location, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $rooms = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?bool $refresh = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function search(?string $location = null, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $rooms = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
     {
-        return $this->get('/search', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'rooms' => $rooms, 'page' => $page, 'limit' => $limit, 'offset' => $offset, 'refresh' => $refresh, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/search', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'rooms' => $rooms, 'page' => $page, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
     }
 
     /**
