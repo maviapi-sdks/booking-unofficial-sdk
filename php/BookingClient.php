@@ -127,6 +127,44 @@ class BookingClient
     }
 
     /**
+     * Properties Booking.com holds inside a map area for given stay dates, as on the
+     * site's "Show on map" view, 100 per page in Booking's popularity order. Each row has
+     * name, hotel_id (country/slug, usable with /hotel), latitude, longitude,
+     * property_type, stars, review score, label and count, the total price for the whole
+     * stay (price_amount, currency), taxes_included, free_cancellation, photo URLs and a
+     * property page url carrying the dates and guests. `total` is how many properties
+     * Booking holds for the area.
+     *
+     * Each successful request uses 25 credits.
+     *
+     * Parameters:
+     *   $north (string): northern edge of the box, decimal degrees latitude (WGS-84)
+     *   $south (string): southern edge of the box, decimal degrees latitude
+     *   $east (string): eastern edge of the box, decimal degrees longitude
+     *   $west (string): western edge of the box, decimal degrees longitude
+     *   $lat (string): centre latitude; with lng and radius_km it replaces the box by
+     *     the square reaching radius_km from the centre in each direction (each row then
+     *     has distance_km from the centre)
+     *   $lng (string): centre longitude
+     *   $radius_km (string): half the side of that square, in km (0.1-100)
+     *   $checkin (string): check-in date YYYY-MM-DD; defaults to 30 days from today
+     *   $checkout (string): check-out date YYYY-MM-DD; defaults to 2 nights after
+     *     checkin
+     *   $adults (integer): number of adults
+     *   $children (integer): number of children (each taken as 10 years old)
+     *   $rooms (integer): number of rooms
+     *   $currency (string): ISO 4217 code for prices, e.g. "USD"; defaults to EUR
+     *   $page (integer): result page, 1-based; page n holds results (n-1)*100+1 .. n*100
+     *   $undefined (string)
+     *
+     * @return array<string, mixed>
+     */
+    public function searchMap(?string $north = null, ?string $south = null, ?string $east = null, ?string $west = null, ?string $lat = null, ?string $lng = null, ?string $radius_km = null, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $rooms = null, ?string $currency = null, ?int $page = null, ?string $undefined = null): array
+    {
+        return $this->get('/search-map', ['north' => $north, 'south' => $south, 'east' => $east, 'west' => $west, 'lat' => $lat, 'lng' => $lng, 'radius_km' => $radius_km, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'rooms' => $rooms, 'currency' => $currency, 'page' => $page, undefined => $undefined]);
+    }
+
+    /**
      * @param array<string, scalar|null> $params
      * @return array<string, mixed>
      */

@@ -2,7 +2,7 @@
 
 Unofficial **Booking.com API** client for Python, JavaScript/TypeScript, Go, PHP, Ruby, Java and C#. Search Booking.com accommodations by location and stay dates, view property details, pricing and review scores.
 
-- **3 endpoints**, each returning JSON, with one method per endpoint in every language.
+- **4 endpoints**, each returning JSON, with one method per endpoint in every language.
 - **Works with no setup.** With no key, a client uses a shared demo key (30 requests a minute and 300 a day per network).
 - **Your own key lifts the limit.** [Create a free key](https://maviapi.com/sign-up?utm_source=github&utm_medium=readme&utm_campaign=sdk-booking): a 7-day trial with 5,000 credits, no card.
 - **Kept working.** The API is hosted by [maviapi](https://maviapi.com/apis/booking?utm_source=github&utm_medium=readme&utm_campaign=sdk-booking), which monitors it and repairs it when the website changes.
@@ -155,6 +155,7 @@ Console.WriteLine(result);
 | [`GET /explore`](#get-explore) | Search a destination (same results as /search, 25 per page in Booking's popularity order) and attach full property details (description, address, rating scale, large photo, stay price) as `detail` to the top results. | 25 |
 | [`GET /hotel/{country}/{slug}`](#get-hotelcountryslug) | One Booking.com property: name, description, postal address, guest review score and count, main photo and, when stay dates are given, the lowest total price shown for the stay (null without dates or when nothing is available). | 25 |
 | [`GET /search`](#get-search) | Properties Booking.com lists for a destination, in Booking's own popularity order, 25 per page, with star class, guest review score, distance from the centre and, when stay dates are given, the total stay price. | 25 |
+| [`GET /search-map`](#get-search-map) | Properties Booking.com holds inside a map area for given stay dates, as on the site's "Show on map" view, 100 per page in Booking's popularity order. | 25 |
 
 Try each one in the browser on the [Booking.com API page](https://maviapi.com/apis/booking?utm_source=github&utm_medium=readme&utm_campaign=sdk-booking).
 
@@ -178,7 +179,7 @@ A request the API answers with an error status raises an `ApiError` (in Go, retu
 
 ## Endpoint reference
 
-Base URL: `https://api.maviapi.com/v1/sites/booking`. API version 2026-11-27. The same contract is in [`openapi.json`](openapi.json).
+Base URL: `https://api.maviapi.com/v1/sites/booking`. API version 2026-11-28. The same contract is in [`openapi.json`](openapi.json).
 
 ### `GET /explore`
 
@@ -421,6 +422,94 @@ Parameters:
 
 </details>
 
+### `GET /search-map`
+
+Properties Booking.com holds inside a map area for given stay dates, as on the site's "Show on map" view, 100 per page in Booking's popularity order. Each row has name, hotel_id (country/slug, usable with /hotel), latitude, longitude, property_type, stars, review score, label and count, the total price for the whole stay (price_amount, currency), taxes_included, free_cancellation, photo URLs and a property page url carrying the dates and guests. `total` is how many properties Booking holds for the area.
+
+Each successful request uses 25 credits.
+
+Methods: `search_map` (Python, Ruby) · `searchMap` (JavaScript/TypeScript, PHP, Java) · `SearchMap` (Go) · `SearchMapAsync` (C#)
+
+Parameters:
+
+- `north` (string, optional): northern edge of the box, decimal degrees latitude (WGS-84). Example: `52.382`.
+- `south` (string, optional): southern edge of the box, decimal degrees latitude. Example: `52.332`.
+- `east` (string, optional): eastern edge of the box, decimal degrees longitude. Example: `4.945`.
+- `west` (string, optional): western edge of the box, decimal degrees longitude. Example: `4.847`.
+- `lat` (string, optional): centre latitude; with lng and radius_km it replaces the box by the square reaching radius_km from the centre in each direction (each row then has distance_km from the centre).
+- `lng` (string, optional): centre longitude.
+- `radius_km` (string, optional): half the side of that square, in km (0.1-100).
+- `checkin` (string, optional): check-in date YYYY-MM-DD; defaults to 30 days from today.
+- `checkout` (string, optional): check-out date YYYY-MM-DD; defaults to 2 nights after checkin.
+- `adults` (integer, optional): number of adults. Example: `2`.
+- `children` (integer, optional): number of children (each taken as 10 years old). Example: `0`.
+- `rooms` (integer, optional): number of rooms. Example: `1`.
+- `currency` (string, optional): ISO 4217 code for prices, e.g. "USD"; defaults to EUR.
+- `page` (integer, optional): result page, 1-based; page n holds results (n-1)*100+1 .. n*100. Example: `1`.
+- `undefined` (string, optional)
+
+<details>
+<summary>Example response</summary>
+
+```json
+{
+  "data": {
+    "box": {
+      "north": 52.382,
+      "south": 52.332,
+      "east": 4.945,
+      "west": 4.847
+    },
+    "checkin": "2026-12-28",
+    "checkout": "2026-12-30",
+    "adults": 2,
+    "children": 0,
+    "rooms": 1,
+    "currency": "EUR",
+    "page": 1,
+    "total": 412,
+    "count": 100,
+    "results": [
+      {
+        "name": "Olympic Hotel",
+        "hotel_id": "nl/olympic-amsterdam123",
+        "latitude": 52.341453,
+        "longitude": 4.853175,
+        "address": "12 IJsbaanpad",
+        "property_type": "hotel",
+        "property_type_id": 204,
+        "stars": 4,
+        "review_score": 8.8,
+        "review_label": "Excellent",
+        "review_count": 7496,
+        "price_amount": 259.67,
+        "currency": "EUR",
+        "taxes_included": false,
+        "free_cancellation": false,
+        "sold_out": false,
+        "images": [
+          "https://cf.bstatic.com/xdata/images/hotel/square600/300092717.webp?k=61007e80fca1d397717fc6257a4cd4f5fc3c29cc63b115a594e95e2ab0ae7e9f&o="
+        ],
+        "url": "https://www.booking.com/hotel/nl/olympic-amsterdam123.html?checkin=2026-12-28&checkout=2026-12-30&group_adults=2&group_children=0&no_rooms=1"
+      }
+    ],
+    "pagination": {
+      "count": 100,
+      "has_more": true,
+      "next_cursor": "WzEsIjhjOTA2ZGNmIixudWxsLDAseyJwYWdlIjoyfV0"
+    },
+    "fetched_at": "2026-11-28T14:24:44.236Z",
+    "age": 0
+  },
+  "cached": null,
+  "source": null,
+  "fetched_at": null,
+  "age": null
+}
+```
+
+</details>
+
 ## More
 
 - [Booking.com API page](https://maviapi.com/apis/booking?utm_source=github&utm_medium=readme&utm_campaign=sdk-booking): live examples and the changelog.
@@ -428,7 +517,7 @@ Parameters:
 - [maviapi MCP server](https://maviapi.com/docs#mcp): the same API as tools for Claude, Cursor and other AI agents.
 - [All maviapi APIs](https://maviapi.com/apis?utm_source=github&utm_medium=readme&utm_campaign=sdk-booking). Need a website that is not there? [Ask for it](https://maviapi.com/?utm_source=github&utm_medium=readme&utm_campaign=sdk-booking) and get an API for it.
 
-Other unofficial SDKs: [Airbnb](https://github.com/maviapi-sdks/airbnb-unofficial-sdk) · [FlightList](https://github.com/maviapi-sdks/flightlist-unofficial-sdk) · [GetYourGuide](https://github.com/maviapi-sdks/getyourguide-unofficial-sdk) · [Google Search](https://github.com/maviapi-sdks/google-search-unofficial-sdk) · [Kiwi.com](https://github.com/maviapi-sdks/kiwi-unofficial-sdk) · [Madrid Cultural Agenda](https://github.com/maviapi-sdks/madrid-cultural-agenda-unofficial-sdk) · [MarineTraffic](https://github.com/maviapi-sdks/marinetraffic-unofficial-sdk) · [Speedtest](https://github.com/maviapi-sdks/speedtest-unofficial-sdk) · [Trainline](https://github.com/maviapi-sdks/trainline-unofficial-sdk) · [Trendyol](https://github.com/maviapi-sdks/trendyol-unofficial-sdk) · [Tripadvisor](https://github.com/maviapi-sdks/tripadvisor-unofficial-sdk) · [Yemeksepeti](https://github.com/maviapi-sdks/yemeksepeti-unofficial-sdk)
+Other unofficial SDKs: [Airbnb](https://github.com/maviapi-sdks/airbnb-unofficial-sdk) · [Brave Search](https://github.com/maviapi-sdks/search-brave-unofficial-sdk) · [FlightList](https://github.com/maviapi-sdks/flightlist-unofficial-sdk) · [GetYourGuide](https://github.com/maviapi-sdks/getyourguide-unofficial-sdk) · [Google Search](https://github.com/maviapi-sdks/google-search-unofficial-sdk) · [Kiwi.com](https://github.com/maviapi-sdks/kiwi-unofficial-sdk) · [Madrid Cultural Agenda](https://github.com/maviapi-sdks/madrid-cultural-agenda-unofficial-sdk) · [MarineTraffic](https://github.com/maviapi-sdks/marinetraffic-unofficial-sdk) · [Speedtest](https://github.com/maviapi-sdks/speedtest-unofficial-sdk) · [Trainline](https://github.com/maviapi-sdks/trainline-unofficial-sdk) · [Trendyol](https://github.com/maviapi-sdks/trendyol-unofficial-sdk) · [Tripadvisor](https://github.com/maviapi-sdks/tripadvisor-unofficial-sdk) · [Yemeksepeti](https://github.com/maviapi-sdks/yemeksepeti-unofficial-sdk)
 
 ## License
 

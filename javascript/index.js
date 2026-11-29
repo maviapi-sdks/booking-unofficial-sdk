@@ -64,6 +64,21 @@ export class BookingClient {
     return this.request("/search", params, []);
   }
 
+  /**
+   * Properties Booking.com holds inside a map area for given stay dates, as on the
+   * site's "Show on map" view, 100 per page in Booking's popularity order. Each row has
+   * name, hotel_id (country/slug, usable with /hotel), latitude, longitude,
+   * property_type, stars, review score, label and count, the total price for the whole
+   * stay (price_amount, currency), taxes_included, free_cancellation, photo URLs and a
+   * property page url carrying the dates and guests. `total` is how many properties
+   * Booking holds for the area.
+   *
+   * Each successful request uses 25 credits.
+   */
+  searchMap(params = {}) {
+    return this.request("/search-map", params, []);
+  }
+
   /** GET one endpoint path. Parameters named in the path go there, the rest in the query. */
   async request(path, params = {}, required = []) {
     for (const name of required) {
