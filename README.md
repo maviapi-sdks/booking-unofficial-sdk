@@ -152,10 +152,10 @@ Console.WriteLine(result);
 
 | Endpoint | What it returns | Credits per call |
 |---|---|---|
-| [`GET /explore`](#get-explore) | Search a destination (same results as /search, 25 per page in Booking's popularity order) and attach full property details (description, address, rating scale, large photo, stay price) as `detail` to the top results. | 25 |
-| [`GET /hotel/{country}/{slug}`](#get-hotelcountryslug) | One Booking.com property: name, description, postal address, guest review score and count, main photo and, when stay dates are given, the lowest total price shown for the stay (null without dates or when nothing is available). | 25 |
-| [`GET /search`](#get-search) | Properties Booking.com lists for a destination, in Booking's own popularity order, 25 per page, with star class, guest review score, distance from the centre and, when stay dates are given, the total stay price. | 25 |
-| [`GET /search-map`](#get-search-map) | Properties Booking.com holds inside a map area for given stay dates, as on the site's "Show on map" view, 100 per page in Booking's popularity order. | 25 |
+| [`GET /explore`](#get-explore) | A Booking.com destination search with full property details attached to the top results. | 25 |
+| [`GET /hotel/{country}/{slug}`](#get-hotelcountryslug) | One Booking.com property with description, address, guest review score and main photo. | 25 |
+| [`GET /search`](#get-search) | Properties Booking.com lists for a destination, in its popularity order, 25 per page. | 25 |
+| [`GET /search-map`](#get-search-map) | Properties Booking.com holds inside a map area for given stay dates, 100 per page in Booking's popularity order. | 25 |
 
 Try each one in the browser on the [Booking.com API page](https://maviapi.com/apis/booking?utm_source=github&utm_medium=readme&utm_campaign=sdk-booking).
 
@@ -179,11 +179,13 @@ A request the API answers with an error status raises an `ApiError` (in Go, retu
 
 ## Endpoint reference
 
-Base URL: `https://api.maviapi.com/v1/sites/booking`. API version 2026-11-28. The same contract is in [`openapi.json`](openapi.json).
+Base URL: `https://api.maviapi.com/v1/sites/booking`. API version 2026-12-02. The same contract is in [`openapi.json`](openapi.json).
 
 ### `GET /explore`
 
-Search a destination (same results as /search, 25 per page in Booking's popularity order) and attach full property details (description, address, rating scale, large photo, stay price) as `detail` to the top results. `detail` is null for a result whose details could not be fetched and absent beyond the first detail_count results or when details=false.
+A Booking.com destination search with full property details attached to the top results.
+
+Same results and order as /search, 25 per page. detail is null for a result whose details could not be fetched, and absent beyond the first detail_count results or when details=false.
 
 Each successful request uses 25 credits.
 
@@ -288,7 +290,9 @@ Parameters:
 
 ### `GET /hotel/{country}/{slug}`
 
-One Booking.com property: name, description, postal address, guest review score and count, main photo and, when stay dates are given, the lowest total price shown for the stay (null without dates or when nothing is available).
+One Booking.com property with description, address, guest review score and main photo.
+
+The lowest total stay price is given when stay dates are given; it is null without dates or when nothing is available.
 
 Each successful request uses 25 credits.
 
@@ -343,7 +347,9 @@ Parameters:
 
 ### `GET /search`
 
-Properties Booking.com lists for a destination, in Booking's own popularity order, 25 per page, with star class, guest review score, distance from the centre and, when stay dates are given, the total stay price. `total` is how many properties Booking holds for the search.
+Properties Booking.com lists for a destination, in its popularity order, 25 per page.
+
+When stay dates are given, each row carries the total stay price. total is how many properties Booking holds for the search.
 
 Each successful request uses 25 credits.
 
@@ -424,7 +430,9 @@ Parameters:
 
 ### `GET /search-map`
 
-Properties Booking.com holds inside a map area for given stay dates, as on the site's "Show on map" view, 100 per page in Booking's popularity order. Each row has name, hotel_id (country/slug, usable with /hotel), latitude, longitude, property_type, stars, review score, label and count, the total price for the whole stay (price_amount, currency), taxes_included, free_cancellation, photo URLs and a property page url carrying the dates and guests. `total` is how many properties Booking holds for the area.
+Properties Booking.com holds inside a map area for given stay dates, 100 per page in Booking's popularity order.
+
+price_amount is the total for the whole stay. hotel_id (country/slug) works with /hotel, and url carries the dates and guests. `total` is how many properties Booking holds for the area.
 
 Each successful request uses 25 credits.
 

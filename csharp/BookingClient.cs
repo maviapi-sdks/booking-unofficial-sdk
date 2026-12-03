@@ -40,11 +40,12 @@ public class BookingClient
         _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
     }
 
-    // Search a destination (same results as /search, 25 per page in Booking's popularity
-    // order) and attach full property details (description, address, rating scale, large
-    // photo, stay price) as `detail` to the top results. `detail` is null for a result
-    // whose details could not be fetched and absent beyond the first detail_count results
-    // or when details=false.
+    // A Booking.com destination search with full property details attached to the top
+    // results.
+    //
+    // Same results and order as /search, 25 per page. detail is null for a result whose
+    // details could not be fetched, and absent beyond the first detail_count results or
+    // when details=false.
     //
     // Each successful request uses 25 credits.
     //
@@ -67,9 +68,11 @@ public class BookingClient
     public Task<JsonElement> ExploreAsync(IDictionary<string, object?> parameters, CancellationToken cancellationToken = default) =>
         GetAsync("/explore", parameters, cancellationToken);
 
-    // One Booking.com property: name, description, postal address, guest review score and
-    // count, main photo and, when stay dates are given, the lowest total price shown for
-    // the stay (null without dates or when nothing is available).
+    // One Booking.com property with description, address, guest review score and main
+    // photo.
+    //
+    // The lowest total stay price is given when stay dates are given; it is null without
+    // dates or when nothing is available.
     //
     // Each successful request uses 25 credits.
     //
@@ -86,10 +89,11 @@ public class BookingClient
     public Task<JsonElement> HotelByCountryAndSlugAsync(IDictionary<string, object?> parameters, CancellationToken cancellationToken = default) =>
         GetAsync("/hotel/{country}/{slug}", parameters, cancellationToken, "country", "slug");
 
-    // Properties Booking.com lists for a destination, in Booking's own popularity order,
-    // 25 per page, with star class, guest review score, distance from the centre and, when
-    // stay dates are given, the total stay price. `total` is how many properties Booking
-    // holds for the search.
+    // Properties Booking.com lists for a destination, in its popularity order, 25 per
+    // page.
+    //
+    // When stay dates are given, each row carries the total stay price. total is how many
+    // properties Booking holds for the search.
     //
     // Each successful request uses 25 credits.
     //
@@ -111,13 +115,12 @@ public class BookingClient
     public Task<JsonElement> SearchAsync(IDictionary<string, object?> parameters, CancellationToken cancellationToken = default) =>
         GetAsync("/search", parameters, cancellationToken);
 
-    // Properties Booking.com holds inside a map area for given stay dates, as on the
-    // site's "Show on map" view, 100 per page in Booking's popularity order. Each row has
-    // name, hotel_id (country/slug, usable with /hotel), latitude, longitude,
-    // property_type, stars, review score, label and count, the total price for the whole
-    // stay (price_amount, currency), taxes_included, free_cancellation, photo URLs and a
-    // property page url carrying the dates and guests. `total` is how many properties
-    // Booking holds for the area.
+    // Properties Booking.com holds inside a map area for given stay dates, 100 per page in
+    // Booking's popularity order.
+    //
+    // price_amount is the total for the whole stay. hotel_id (country/slug) works with
+    // /hotel, and url carries the dates and guests. `total` is how many properties Booking
+    // holds for the area.
     //
     // Each successful request uses 25 credits.
     //
