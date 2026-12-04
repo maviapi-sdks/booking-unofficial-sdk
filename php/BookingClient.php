@@ -60,15 +60,23 @@ class BookingClient
      *   $detail_count (integer): how many top results to enrich, 1-5
      *   $limit (integer): Rows in one page, 1 to 200 (default 50)
      *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
-     *   $undefined (string)
+     *   $fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   $cursor (string): pagination.next_cursor of the previous page, sent with the
+     *     same other params: the next page of the same stored copy of the list, so a walk
+     *     never skips or repeats a row when the cache refreshes or the site reorders. A
+     *     cursor for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function explore(?string $q = null, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $rooms = null, ?int $page = null, ?bool $details = null, ?int $detail_count = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function explore(?string $q = null, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $rooms = null, ?int $page = null, ?bool $details = null, ?int $detail_count = null, ?int $limit = null, ?int $offset = null, ?string $fields = null, ?string $cursor = null, ?int $max_age = null): array
     {
-        return $this->get('/explore', ['q' => $q, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'rooms' => $rooms, 'page' => $page, 'details' => $details, 'detail_count' => $detail_count, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/explore', ['q' => $q, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'rooms' => $rooms, 'page' => $page, 'details' => $details, 'detail_count' => $detail_count, 'limit' => $limit, 'offset' => $offset, 'fields' => $fields, 'cursor' => $cursor, 'max_age' => $max_age]);
     }
 
     /**
@@ -89,13 +97,15 @@ class BookingClient
      *   $checkout (string): check-out date YYYY-MM-DD
      *   $adults (integer): number of adults
      *   $rooms (integer): number of rooms
-     *   $undefined (string)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function hotelByCountryAndSlug(string $country, string $slug, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $rooms = null, ?string $undefined = null): array
+    public function hotelByCountryAndSlug(string $country, string $slug, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $rooms = null, ?int $max_age = null): array
     {
-        return $this->get('/hotel/{country}/{slug}', ['country' => $country, 'slug' => $slug, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'rooms' => $rooms, undefined => $undefined]);
+        return $this->get('/hotel/{country}/{slug}', ['country' => $country, 'slug' => $slug, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'rooms' => $rooms, 'max_age' => $max_age]);
     }
 
     /**
@@ -119,15 +129,23 @@ class BookingClient
      *   $page (integer): result page, 1-based; page n holds results (n-1)*25+1 .. n*25
      *   $limit (integer): Rows in one page, 1 to 200 (default 50)
      *   $offset (integer): Rows to skip before the page starts (default 0)
-     *   $undefined (string)
-     *   $undefined (string)
-     *   $undefined (string)
+     *   $fields (string): Row fields to keep in a list answer, comma separated (at most
+     *     50). A dot reaches into an object, or into each object of an array (venue.city).
+     *     A name no row has is a 400 that lists the fields a row has
+     *   $cursor (string): pagination.next_cursor of the previous page, sent with the
+     *     same other params: the next page of the same stored copy of the list, so a walk
+     *     never skips or repeats a row when the cache refreshes or the site reorders. A
+     *     cursor for other params is 400 invalid_cursor; a copy that is gone is 410
+     *     cursor_expired (start again without cursor)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function search(?string $location = null, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $rooms = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $undefined = null, ?string $undefined = null, ?string $undefined = null): array
+    public function search(?string $location = null, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $rooms = null, ?int $page = null, ?int $limit = null, ?int $offset = null, ?string $fields = null, ?string $cursor = null, ?int $max_age = null): array
     {
-        return $this->get('/search', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'rooms' => $rooms, 'page' => $page, 'limit' => $limit, 'offset' => $offset, undefined => $undefined, undefined => $undefined, undefined => $undefined]);
+        return $this->get('/search', ['location' => $location, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'rooms' => $rooms, 'page' => $page, 'limit' => $limit, 'offset' => $offset, 'fields' => $fields, 'cursor' => $cursor, 'max_age' => $max_age]);
     }
 
     /**
@@ -158,13 +176,15 @@ class BookingClient
      *   $rooms (integer): number of rooms
      *   $currency (string): ISO 4217 code for prices, e.g. "USD"; defaults to EUR
      *   $page (integer): result page, 1-based; page n holds results (n-1)*100+1 .. n*100
-     *   $undefined (string)
+     *   $max_age (integer): Serve a stored answer only when it was read at most this
+     *     many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true.
+     *     Any other value is 400 invalid_max_age
      *
      * @return array<string, mixed>
      */
-    public function searchMap(?string $north = null, ?string $south = null, ?string $east = null, ?string $west = null, ?string $lat = null, ?string $lng = null, ?string $radius_km = null, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $rooms = null, ?string $currency = null, ?int $page = null, ?string $undefined = null): array
+    public function searchMap(?string $north = null, ?string $south = null, ?string $east = null, ?string $west = null, ?string $lat = null, ?string $lng = null, ?string $radius_km = null, ?string $checkin = null, ?string $checkout = null, ?int $adults = null, ?int $children = null, ?int $rooms = null, ?string $currency = null, ?int $page = null, ?int $max_age = null): array
     {
-        return $this->get('/search-map', ['north' => $north, 'south' => $south, 'east' => $east, 'west' => $west, 'lat' => $lat, 'lng' => $lng, 'radius_km' => $radius_km, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'rooms' => $rooms, 'currency' => $currency, 'page' => $page, undefined => $undefined]);
+        return $this->get('/search-map', ['north' => $north, 'south' => $south, 'east' => $east, 'west' => $west, 'lat' => $lat, 'lng' => $lng, 'radius_km' => $radius_km, 'checkin' => $checkin, 'checkout' => $checkout, 'adults' => $adults, 'children' => $children, 'rooms' => $rooms, 'currency' => $currency, 'page' => $page, 'max_age' => $max_age]);
     }
 
     /**

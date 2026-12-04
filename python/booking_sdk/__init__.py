@@ -49,7 +49,7 @@ class BookingClient:
         self.base_url = root.rstrip("/") + "/v1/sites/booking"
         self.timeout = timeout
 
-    def explore(self, *, q: Optional[str] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, children: Optional[int] = None, rooms: Optional[int] = None, page: Optional[int] = None, details: Optional[bool] = None, detail_count: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def explore(self, *, q: Optional[str] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, children: Optional[int] = None, rooms: Optional[int] = None, page: Optional[int] = None, details: Optional[bool] = None, detail_count: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, fields: Optional[str] = None, cursor: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         A Booking.com destination search with full property details attached to the top
         results.
@@ -73,13 +73,21 @@ class BookingClient:
           detail_count (integer): how many top results to enrich, 1-5
           limit (integer): Rows in one page, 1 to 200 (default 50)
           offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
-          undefined (string)
+          fields (string): Row fields to keep in a list answer, comma separated (at most
+            50). A dot reaches into an object, or into each object of an array (venue.city).
+            A name no row has is a 400 that lists the fields a row has
+          cursor (string): pagination.next_cursor of the previous page, sent with the same
+            other params: the next page of the same stored copy of the list, so a walk never
+            skips or repeats a row when the cache refreshes or the site reorders. A cursor
+            for other params is 400 invalid_cursor; a copy that is gone is 410
+            cursor_expired (start again without cursor)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/explore", {"q": q, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "rooms": rooms, "page": page, "details": details, "detail_count": detail_count, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/explore", {"q": q, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "rooms": rooms, "page": page, "details": details, "detail_count": detail_count, "limit": limit, "offset": offset, "fields": fields, "cursor": cursor, "max_age": max_age})
 
-    def hotel_by_country_and_slug(self, *, country: str, slug: str, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, rooms: Optional[int] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def hotel_by_country_and_slug(self, *, country: str, slug: str, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, rooms: Optional[int] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         One Booking.com property with description, address, guest review score and main
         photo.
@@ -98,11 +106,13 @@ class BookingClient:
           checkout (string): check-out date YYYY-MM-DD
           adults (integer): number of adults
           rooms (integer): number of rooms
-          undefined (string)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/hotel/{country}/{slug}", {"country": country, "slug": slug, "checkin": checkin, "checkout": checkout, "adults": adults, "rooms": rooms, undefined: undefined})
+        return self._get("/hotel/{country}/{slug}", {"country": country, "slug": slug, "checkin": checkin, "checkout": checkout, "adults": adults, "rooms": rooms, "max_age": max_age})
 
-    def search(self, *, location: Optional[str] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, children: Optional[int] = None, rooms: Optional[int] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, undefined: Optional[str] = None, undefined: Optional[str] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def search(self, *, location: Optional[str] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, children: Optional[int] = None, rooms: Optional[int] = None, page: Optional[int] = None, limit: Optional[int] = None, offset: Optional[int] = None, fields: Optional[str] = None, cursor: Optional[str] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Properties Booking.com lists for a destination, in its popularity order, 25 per
         page.
@@ -124,13 +134,21 @@ class BookingClient:
           page (integer): result page, 1-based; page n holds results (n-1)*25+1 .. n*25
           limit (integer): Rows in one page, 1 to 200 (default 50)
           offset (integer): Rows to skip before the page starts (default 0)
-          undefined (string)
-          undefined (string)
-          undefined (string)
+          fields (string): Row fields to keep in a list answer, comma separated (at most
+            50). A dot reaches into an object, or into each object of an array (venue.city).
+            A name no row has is a 400 that lists the fields a row has
+          cursor (string): pagination.next_cursor of the previous page, sent with the same
+            other params: the next page of the same stored copy of the list, so a walk never
+            skips or repeats a row when the cache refreshes or the site reorders. A cursor
+            for other params is 400 invalid_cursor; a copy that is gone is 410
+            cursor_expired (start again without cursor)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/search", {"location": location, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "rooms": rooms, "page": page, "limit": limit, "offset": offset, undefined: undefined, undefined: undefined, undefined: undefined})
+        return self._get("/search", {"location": location, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "rooms": rooms, "page": page, "limit": limit, "offset": offset, "fields": fields, "cursor": cursor, "max_age": max_age})
 
-    def search_map(self, *, north: Optional[str] = None, south: Optional[str] = None, east: Optional[str] = None, west: Optional[str] = None, lat: Optional[str] = None, lng: Optional[str] = None, radius_km: Optional[str] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, children: Optional[int] = None, rooms: Optional[int] = None, currency: Optional[str] = None, page: Optional[int] = None, undefined: Optional[str] = None) -> Dict[str, Any]:
+    def search_map(self, *, north: Optional[str] = None, south: Optional[str] = None, east: Optional[str] = None, west: Optional[str] = None, lat: Optional[str] = None, lng: Optional[str] = None, radius_km: Optional[str] = None, checkin: Optional[str] = None, checkout: Optional[str] = None, adults: Optional[int] = None, children: Optional[int] = None, rooms: Optional[int] = None, currency: Optional[str] = None, page: Optional[int] = None, max_age: Optional[int] = None) -> Dict[str, Any]:
         """
         Properties Booking.com holds inside a map area for given stay dates, 100 per page in
         Booking's popularity order.
@@ -158,9 +176,11 @@ class BookingClient:
           rooms (integer): number of rooms
           currency (string): ISO 4217 code for prices, e.g. "USD"; defaults to EUR
           page (integer): result page, 1-based; page n holds results (n-1)*100+1 .. n*100
-          undefined (string)
+          max_age (integer): Serve a stored answer only when it was read at most this many
+            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
+            other value is 400 invalid_max_age
         """
-        return self._get("/search-map", {"north": north, "south": south, "east": east, "west": west, "lat": lat, "lng": lng, "radius_km": radius_km, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "rooms": rooms, "currency": currency, "page": page, undefined: undefined})
+        return self._get("/search-map", {"north": north, "south": south, "east": east, "west": west, "lat": lat, "lng": lng, "radius_km": radius_km, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "rooms": rooms, "currency": currency, "page": page, "max_age": max_age})
 
     def _get(self, path: str, params: Dict[str, Any]) -> Dict[str, Any]:
         query = {}
