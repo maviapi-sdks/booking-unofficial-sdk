@@ -60,6 +60,10 @@ class BookingClient:
 
         Each successful request uses 25 credits.
 
+        An answer is kept up to 6 hours and given again to the same request; `age` (or the
+        `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+        `max_age=0` to read the site now.
+
         Parameters:
           q (string): destination free text (city, region, landmark), e.g. "Rome"
           checkin (string): check-in date YYYY-MM-DD (pair with checkout; prices appear
@@ -82,8 +86,9 @@ class BookingClient:
             for other params is 400 invalid_cursor; a copy that is gone is 410
             cursor_expired (start again without cursor)
           max_age (integer): Serve a stored answer only when it was read at most this many
-            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-            other value is 400 invalid_max_age
+            seconds ago (0 to 86400); older, the site is read again. Without it a stored
+            answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+            refresh=true. Any other value is 400 invalid_max_age
         """
         return self._get("/explore", {"q": q, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "rooms": rooms, "page": page, "details": details, "detail_count": detail_count, "limit": limit, "offset": offset, "fields": fields, "cursor": cursor, "max_age": max_age})
 
@@ -97,6 +102,10 @@ class BookingClient:
 
         Each successful request uses 25 credits.
 
+        An answer is kept up to 6 hours and given again to the same request; `age` (or the
+        `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+        `max_age=0` to read the site now.
+
         Parameters:
           country (string, required): Booking country code, the part before "/" in a
             search result's hotel_id, e.g. "nl"
@@ -107,8 +116,9 @@ class BookingClient:
           adults (integer): number of adults
           rooms (integer): number of rooms
           max_age (integer): Serve a stored answer only when it was read at most this many
-            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-            other value is 400 invalid_max_age
+            seconds ago (0 to 86400); older, the site is read again. Without it a stored
+            answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+            refresh=true. Any other value is 400 invalid_max_age
         """
         return self._get("/hotel/{country}/{slug}", {"country": country, "slug": slug, "checkin": checkin, "checkout": checkout, "adults": adults, "rooms": rooms, "max_age": max_age})
 
@@ -121,6 +131,10 @@ class BookingClient:
         properties Booking holds for the search.
 
         Each successful request uses 25 credits.
+
+        An answer is kept up to 6 hours and given again to the same request; `age` (or the
+        `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+        `max_age=0` to read the site now.
 
         Parameters:
           location (string): destination free text (city, region, landmark), e.g.
@@ -143,8 +157,9 @@ class BookingClient:
             for other params is 400 invalid_cursor; a copy that is gone is 410
             cursor_expired (start again without cursor)
           max_age (integer): Serve a stored answer only when it was read at most this many
-            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-            other value is 400 invalid_max_age
+            seconds ago (0 to 86400); older, the site is read again. Without it a stored
+            answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+            refresh=true. Any other value is 400 invalid_max_age
         """
         return self._get("/search", {"location": location, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "rooms": rooms, "page": page, "limit": limit, "offset": offset, "fields": fields, "cursor": cursor, "max_age": max_age})
 
@@ -158,6 +173,10 @@ class BookingClient:
         holds for the area.
 
         Each successful request uses 25 credits.
+
+        An answer is kept up to 6 hours and given again to the same request; `age` (or the
+        `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+        `max_age=0` to read the site now.
 
         Parameters:
           north (string): northern edge of the box, decimal degrees latitude (WGS-84)
@@ -177,8 +196,9 @@ class BookingClient:
           currency (string): ISO 4217 code for prices, e.g. "USD"; defaults to EUR
           page (integer): result page, 1-based; page n holds results (n-1)*100+1 .. n*100
           max_age (integer): Serve a stored answer only when it was read at most this many
-            seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-            other value is 400 invalid_max_age
+            seconds ago (0 to 86400); older, the site is read again. Without it a stored
+            answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+            refresh=true. Any other value is 400 invalid_max_age
         """
         return self._get("/search-map", {"north": north, "south": south, "east": east, "west": west, "lat": lat, "lng": lng, "radius_km": radius_km, "checkin": checkin, "checkout": checkout, "adults": adults, "children": children, "rooms": rooms, "currency": currency, "page": page, "max_age": max_age})
 

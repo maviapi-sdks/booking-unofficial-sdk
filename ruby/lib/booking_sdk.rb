@@ -42,6 +42,10 @@ module BookingSdk
     #
     # Each successful request uses 25 credits.
     #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
+    #
     # Parameters:
     #   q (string): destination free text (city, region, landmark), e.g. "Rome"
     #   checkin (string): check-in date YYYY-MM-DD (pair with checkout; prices appear
@@ -64,8 +68,9 @@ module BookingSdk
     #     for other params is 400 invalid_cursor; a copy that is gone is 410
     #     cursor_expired (start again without cursor)
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def explore(**params)
       get("/explore", params, %w[])
     end
@@ -78,6 +83,10 @@ module BookingSdk
     #
     # Each successful request uses 25 credits.
     #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
+    #
     # Parameters:
     #   country (string, required): Booking country code, the part before "/" in a
     #     search result's hotel_id, e.g. "nl"
@@ -88,8 +97,9 @@ module BookingSdk
     #   adults (integer): number of adults
     #   rooms (integer): number of rooms
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def hotel_by_country_and_slug(**params)
       get("/hotel/{country}/{slug}", params, %w[country slug])
     end
@@ -101,6 +111,10 @@ module BookingSdk
     # properties Booking holds for the search.
     #
     # Each successful request uses 25 credits.
+    #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
     #
     # Parameters:
     #   location (string): destination free text (city, region, landmark), e.g.
@@ -123,8 +137,9 @@ module BookingSdk
     #     for other params is 400 invalid_cursor; a copy that is gone is 410
     #     cursor_expired (start again without cursor)
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def search(**params)
       get("/search", params, %w[])
     end
@@ -137,6 +152,10 @@ module BookingSdk
     # holds for the area.
     #
     # Each successful request uses 25 credits.
+    #
+    # An answer is kept up to 6 hours and given again to the same request; `age` (or the
+    # `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+    # `max_age=0` to read the site now.
     #
     # Parameters:
     #   north (string): northern edge of the box, decimal degrees latitude (WGS-84)
@@ -156,8 +175,9 @@ module BookingSdk
     #   currency (string): ISO 4217 code for prices, e.g. "USD"; defaults to EUR
     #   page (integer): result page, 1-based; page n holds results (n-1)*100+1 .. n*100
     #   max_age (integer): Serve a stored answer only when it was read at most this many
-    #     seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any
-    #     other value is 400 invalid_max_age
+    #     seconds ago (0 to 86400); older, the site is read again. Without it a stored
+    #     answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is
+    #     refresh=true. Any other value is 400 invalid_max_age
     def search_map(**params)
       get("/search-map", params, %w[])
     end

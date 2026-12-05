@@ -37,6 +37,10 @@ export class BookingClient {
    * when details=false.
    *
    * Each successful request uses 25 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   explore(params = {}) {
     return this.request("/explore", params, []);
@@ -50,6 +54,10 @@ export class BookingClient {
    * dates or when nothing is available.
    *
    * Each successful request uses 25 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   hotelByCountryAndSlug(params) {
     return this.request("/hotel/{country}/{slug}", params, ["country", "slug"]);
@@ -63,6 +71,10 @@ export class BookingClient {
    * properties Booking holds for the search.
    *
    * Each successful request uses 25 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   search(params = {}) {
     return this.request("/search", params, []);
@@ -77,6 +89,10 @@ export class BookingClient {
    * holds for the area.
    *
    * Each successful request uses 25 credits.
+   *
+   * An answer is kept up to 6 hours and given again to the same request; `age` (or the
+   * `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or
+   * `max_age=0` to read the site now.
    */
   searchMap(params = {}) {
     return this.request("/search-map", params, []);

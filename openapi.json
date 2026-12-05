@@ -25,8 +25,9 @@
       "get": {
         "operationId": "explore",
         "summary": "Explore",
-        "description": "A Booking.com destination search with full property details attached to the top results.\n\nSame results and order as /search, 25 per page. detail is null for a result whose details could not be fetched, and absent beyond the first detail_count results or when details=false.\n\nEach successful request uses 25 credits.",
+        "description": "A Booking.com destination search with full property details attached to the top results.\n\nSame results and order as /search, 25 per page. detail is null for a result whose details could not be fetched, and absent beyond the first detail_count results or when details=false.\n\nEach successful request uses 25 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 25,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "q",
@@ -623,8 +624,9 @@
       "get": {
         "operationId": "hotelByCountryAndSlug",
         "summary": "Hotel",
-        "description": "One Booking.com property with description, address, guest review score and main photo.\n\nThe lowest total stay price is given when stay dates are given; it is null without dates or when nothing is available.\n\nEach successful request uses 25 credits.",
+        "description": "One Booking.com property with description, address, guest review score and main photo.\n\nThe lowest total stay price is given when stay dates are given; it is null without dates or when nothing is available.\n\nEach successful request uses 25 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 25,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "country",
@@ -936,8 +938,9 @@
       "get": {
         "operationId": "search",
         "summary": "Search",
-        "description": "Properties Booking.com lists for a destination, in its popularity order, 25 per page.\n\nWhen stay dates are given, each row carries the total stay price. total is how many properties Booking holds for the search.\n\nEach successful request uses 25 credits.",
+        "description": "Properties Booking.com lists for a destination, in its popularity order, 25 per page.\n\nWhen stay dates are given, each row carries the total stay price. total is how many properties Booking holds for the search.\n\nEach successful request uses 25 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 25,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "location",
@@ -1385,8 +1388,9 @@
       "get": {
         "operationId": "searchMap",
         "summary": "Search Map",
-        "description": "Properties Booking.com holds inside a map area for given stay dates, 100 per page in Booking's popularity order.\n\nprice_amount is the total for the whole stay. hotel_id (country/slug) works with /hotel, and url carries the dates and guests. `total` is how many properties Booking holds for the area.\n\nEach successful request uses 25 credits.",
+        "description": "Properties Booking.com holds inside a map area for given stay dates, 100 per page in Booking's popularity order.\n\nprice_amount is the total for the whole stay. hotel_id (country/slug) works with /hotel, and url carries the dates and guests. `total` is how many properties Booking holds for the area.\n\nEach successful request uses 25 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
         "x-credits": 25,
+        "x-maviapi-stored-for": 21600,
         "parameters": [
           {
             "name": "north",
@@ -2014,7 +2018,7 @@
         "name": "max_age",
         "in": "query",
         "required": false,
-        "description": "Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. 0 is refresh=true. Any other value is 400 invalid_max_age.",
+        "description": "Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. Without it a stored answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is refresh=true. Any other value is 400 invalid_max_age.",
         "schema": {
           "type": "integer",
           "minimum": 0,
